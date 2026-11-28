@@ -3,7 +3,6 @@
 /* Подключение типов GeoJSON */
 import type { 
   FeatureCollection,  /* Коллекция географических объектов */
-  LineString,  /* Линия из последовательности точек */
   MultiPolygon,  /* Район из нескольких раздельных территорий */
   Point,  /* Точка с координатами */
   Polygon  /* Район с одной территорией */
@@ -44,7 +43,21 @@ export type DistrictProperties = {
 
 /* Типы данных для коллекций объектов, связей и районов */
 export type SubjectsData = FeatureCollection<Point, SubjectProperties>;
-export type EdgesData = FeatureCollection<LineString, EdgeProperties>;
+
+/* Тип одного ребра связи в виде кортежа */
+export type EdgeTuple = readonly [
+  toId: string,  /* ID конечного объекта */
+  weight: number,  /* Вес связи */
+  distanceKm: number  /* Расстояние между объектами в км */
+];
+
+/* Список связей конкретного начального объекта в конкретном домене */
+/* Каждый элемент массива - EdgeTuple */
+/* ID начального объекта fromId - ключ в объекте Record<string, EdgeTuple[]> */
+export type EdgesData = Partial<
+  Record<Domain, Record<string, EdgeTuple[]>>
+>;
+
 export type DistrictsData = FeatureCollection<Polygon | MultiPolygon, DistrictProperties>;
 
 /* Конфигурация слоёв карты и доменов */
@@ -137,26 +150,57 @@ export function getAvailableDomains(
   edges: EdgesData,  /* Коллекция экономических связей */
   config: LayerConfig,  /* Конфигурация слоёв и доменов */
 ): Domain[] {
-  const present = new Set<Domain>();  /* Создание множества доменов */
 
-  /* Поиск доменов в объектах */
-  subjects.features.forEach(({ properties }) => {
-    /* Учитываем домены только экономических объектов */
-    if (properties.kind === "settlement") return;
+  // Создаём множество ID всех загруженных объектов.
+  // Set нужен для быстрой проверки наличия объекта
+  // по его идентификатору.
+  const subjectIds = new Set(
+    subjects.features.map((feature) => feature.properties.id)
+  );
 
-    (Object.keys(properties.domains ?? {}) as Domain[]).forEach((domain) => {
-      if (properties.domains?.[domain]) {
-        present.add(domain);
-      }
-    });
-  });
-  
-  /* Поиск доменов в связях */
-  edges.features.forEach(({ properties }) => {
-    present.add(properties.domain);
-  });
+  // Создаём множество доменов, которые действительно
+  // представлены в файле edges.json
+  // Вначале пустое
+  const present = new Set<Domain>(); 
 
-  /* Возврат списка доступных доменов, которые включены в конфигурации и присутствуют в данных */
+  // Домены
+  const domains: Domain[] = ["money", "labor", "goods"];
+
+  // Последовательно проверяем каждый домен на наличие связей между объектами
+  for (const domain of domains) {
+    // Проверяем, есть ли в текущем домене хотя бы одна связь,
+    // у которой существуют оба объекта: from_id и to_id.
+    //
+    // edges[domain] — данные конкретного домена.
+    // ?? {} — если домен отсутствует, используем пустой объект.
+    //
+    // Object.entries() преобразует объект в массив пар: [fromId, rows].
+    // Например: [ ["d1", [["s1", 0.62, 1.45], ["s2", 0.38, 3.12]]] ]
+    const hasEdges = Object.entries(edges[domain] ?? {}).some(
+      // fromId — ID начального объекта
+      // rows — массив его исходящих связей
+      ([fromId, rows]) =>
+        // Проверяем, что начальный объект существует
+        // в subjects.geojson
+        subjectIds.has(fromId) &&
+
+        // Проверяем, что хотя бы один конечный объект
+        // также существует в subjects.geojson
+        //
+        // rows.some() перебирает исходящие связи
+        // [toId] извлекает только первое значение
+        // из кортежа EdgeTuple
+        rows.some(([toId]) => subjectIds.has(toId))
+    );
+
+    // Если нашли хотя бы одну корректную связь,
+    // добавляем домен в множество присутствующих
+    if (hasEdges) {
+      present.add(domain);
+    }
+  }
+
+  /* Возврат списка доступных доменов, которые включены в конфигурации и присутствуют в данных edges.json*/
   return config.domains
     .filter((domain) => domain.enabled && present.has(domain.id))
     .map((domain) => domain.id);  /* Преобразует найденные записи в массив идентификаторов доменов */

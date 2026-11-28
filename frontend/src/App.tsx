@@ -62,7 +62,7 @@ export default function App() {
         // Promise.all() параллельно (одновременно) загружает все файлы
         const [subjects, edges, districts, loadedConfig, metrics] = await Promise.all([
           fetchJson<SubjectsData>("/data/subjects.geojson"),
-          fetchJson<EdgesData>("/data/edges.geojson"),
+          fetchJson<EdgesData>("/data/edges.json"),
           fetchJson<DistrictsData>("/data/districts.geojson"),
           fetchJson<LayerConfig>("/data/layers.config.json"),
           fetchJson<MetricsData>("/data/metrics.json"),

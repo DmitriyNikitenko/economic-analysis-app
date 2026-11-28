@@ -49,6 +49,7 @@ import {
   DOMAIN_COLORS,
   matchesDomain,
   type Domain,
+  type EdgeTuple,
   type DomainSelection,
   type DistrictsData,
   type EdgesData,
@@ -68,6 +69,12 @@ import {
   getCapacityUnit,
   getDistrictDegreeColor,
 } from "../../utils/mapStyles";
+
+import {
+  buildCoordinatesById,
+  makeRenderableEdge,
+  type RenderEdge,
+} from "../../utils/edgeGeometry";
 
 // Типизация входных параметров Props
 type Props = {
@@ -183,6 +190,89 @@ export default function MapView({
     [data, availableDomains, selection],
   );
 
+  // Индекс координат объектов по ID
+  //
+  // Один раз собираем Map:
+  // ключ - ID объекта;
+  // значение - [longitude, latitude]
+  //
+  // Используем все объекты из data, а не только subjects,
+  // потому что фильтрация subjects может изменяться
+  // при переключении экономического домена
+  const coordinatesById = useMemo(
+    () => buildCoordinatesById(data),
+    [data]
+  );
+
+  // Множество экономических объектов, которые сейчас
+  // доступны для отображения связей
+  //
+  // Населённые пункты (settlement) не участвуют
+  // в экономическом графе
+  const economicSubjectIds = useMemo(
+    () =>
+      new Set(
+        subjects
+          .filter((feature) => feature.properties.kind !== "settlement")
+          .map((feature) => feature.properties.id)
+      ),
+    [subjects]
+  );
+
+  // Обратный индекс рёбер (быстрый поиск входящих связей)
+  //
+  // В edges.json связи хранятся по from_id:
+  // edges.labor["d1"] = [
+  //   ["s1", 0.62, 1.45],
+  //   ["s2", 0.38, 3.12]
+  // ]
+  //
+  // Это позволяет быстро получать исходящие связи.
+  // Но для поиска входящих связей нужно знать,
+  // какие объекты указывают на выбранный to_id.
+  //
+  // Поэтому создаём обратный индекс:
+  //
+  // domain -> to_id -> [{ fromId, tuple }]
+  //
+  // Индекс строится один раз и переиспользуется
+  const incomingByDomain = useMemo(() => {
+    const index = new Map<
+      Domain,
+      Map<string, { fromId: string; tuple: EdgeTuple }[]>
+    >();
+
+    for (const domain of availableDomains) {
+      const byToId = new Map<
+        string,
+        { fromId: string; tuple: EdgeTuple }[]
+      >();
+
+      // Перебираем все начальные объекты домена
+      for (const [fromId, rows] of Object.entries(
+        edges[domain] ?? {}
+      )) {
+
+        // Перебираем исходящие связи каждого объекта
+        for (const tuple of rows) {
+          const [toId] = tuple;
+
+          // Получаем список входящих связей объекта
+          const incoming = byToId.get(toId) ?? [];
+
+          // Добавляем связь в обратный индекс
+          incoming.push({ fromId, tuple });
+
+          byToId.set(toId, incoming);
+        }
+      }
+
+      index.set(domain, byToId);
+    }
+
+    return index;
+  }, [edges, availableDomains]);
+
   // Получаем статистику каждого района для выбранного домена
   const districtStatsById = useMemo(() => {
     // Создаем Map, где ключ — ID района, а значение — статистика по выбранному домену
@@ -273,28 +363,80 @@ export default function MapView({
     );
   }
 
-  // Фильтрация связей между объектами
-  const visibleEdges = useMemo(() => {
-    
-    const subjectIds = new Set(
-      subjects
-        .filter((feature) => feature.properties.kind !== "settlement")  // Исключаем населённые пункты из фильтрации связей, так как они не участвуют в экономических связях
-        .map((feature) => feature.properties.id),
-    );
+  // Фильтрация связей между объектами (формирование всех видимых рёбер)
+  const visibleEdges = useMemo((): RenderEdge[] => {
 
-    return edges.features.filter((edge) => {
-      const domain = edge.properties.domain;
+    // Если слой всех связей выключен,
+    // не создаём линии для всего графа
+    if (!visibleLayers.edges) {
+      return [];
+    }
+
+    const result: RenderEdge[] = [];
+
+    // Перебираем только доступные домены
+    for (const domain of availableDomains) {
+
+      // Учитываем выбранный пользователем домен
+      if (!matchesDomain(domain, selection, availableDomains)) {
+        continue;
+      }
+
+      // Получаем максимальное расстояние для домена
       const radius = config.domains.find((item) => item.id === domain)?.radius_km ?? 0;
-      
-      // Фильтры:
-      return (
-        matchesDomain(domain, selection, availableDomains) &&  // Связь относится к выбранному домену
-        edge.properties.distance_km <= radius &&  // Расстояние не превышает установленный радиус
-        subjectIds.has(edge.properties.from_id) &&  // Начальный объект (спрос) присутствует среди отфильтрованных объектов
-        subjectIds.has(edge.properties.to_id)  // Конечный объект (предложение) присутствует среди отфильтрованных объектов
-      );
-    });
-  }, [edges, config, selection, availableDomains, subjects]);
+
+      // Перебираем начальные объекты домена
+      for (const [fromId, rows] of Object.entries(
+        edges[domain] ?? {}
+      )) {
+
+        // Начальный объект должен существовать
+        // среди доступных экономических объектов
+        if (!economicSubjectIds.has(fromId)) {
+          continue;
+        }
+
+        // Перебираем его связи
+        for (const tuple of rows) {
+          const [toId, distanceKm] = tuple;
+
+          // Конечный объект тоже должен существовать
+          if (!economicSubjectIds.has(toId)) {
+            continue;
+          }
+
+          // Применяем ограничение по радиусу
+          if (distanceKm > radius) {
+            continue;
+          }
+
+          // Создаём геометрию линии по координатам объектов
+          const edge = makeRenderableEdge(
+            domain,
+            fromId,
+            tuple,
+            coordinatesById
+          );
+
+          // Если координаты найдены, добавляем ребро
+          if (edge) {
+            result.push(edge);
+          }
+        }
+      }
+    }
+
+    return result;
+
+  }, [
+    visibleLayers.edges,
+    edges,
+    config,
+    selection,
+    availableDomains,
+    economicSubjectIds,
+    coordinatesById,
+  ]);
 
   // ID первой выбранной вершины.
   const selectedSubjectId = selectedSubjectIds[0] ?? null;
@@ -340,39 +482,130 @@ export default function MapView({
   }, [districts, selectedSubject]);
 
   // Получаем все связи выбранного объекта среди текущих отфильтрованных связей
-  const selectedConnections = useMemo(() => {
-    // Если объект не выбран, возвращаем пустой массив
-    if (!selectedSubject) return [];
+  const selectedConnections = useMemo((): RenderEdge[] => {
+
+    // Если объект не выбран — возвращаем пустой массив.
+    if (!selectedSubject) {
+      return [];
+    }
 
     // Получаем ID выбранного объекта
     const subjectId = selectedSubject.properties.id;
 
-    // Находим все связи, в которых участвует выбранный объект
-    return visibleEdges.filter(
-      (edge) =>
-        edge.properties.from_id === subjectId ||  // from_id — объект со стороны спроса
-        edge.properties.to_id === subjectId,  // to_id — объект со стороны предложения
-    );
-  }, [visibleEdges, selectedSubject]);  // массив зависимостей: пересчитываем при изменении видимых связей или выбранного объекта
+    const result: RenderEdge[] = [];
+
+    // Защита от возможного повторного добавления ребра
+    const addedEdgeIds = new Set<string>();
+
+    // Перебираем доступные домены
+    for (const domain of availableDomains) {
+
+      // Учитываем выбор домена в интерфейсе
+      if (!matchesDomain(domain, selection, availableDomains)) {
+        continue;
+      }
+
+      // Получаем допустимый радиус связей
+      const radius =
+        config.domains.find((item) => item.id === domain)?.radius_km ?? 0;
+
+
+      // Исходящие связи.
+      // Находим связи, где выбранный объект является from_id.
+      //
+      // Например:
+      // d1 -> s1
+      // d1 -> s2
+      const outgoing = edges[domain]?.[subjectId] ?? [];
+
+      for (const tuple of outgoing) {
+
+        const edge = makeRenderableEdge(
+          domain,
+          subjectId,
+          tuple,
+          coordinatesById
+        );
+
+        // Проверяем существование объекта,
+        // корректность геометрии и радиус
+        if (
+          edge &&
+          economicSubjectIds.has(edge.to_id) &&
+          edge.distance_km <= radius &&
+          !addedEdgeIds.has(edge.id)
+        ) {
+          result.push(edge);
+          addedEdgeIds.add(edge.id);
+        }
+      }
+
+      // Входящие связи.
+      // Используем обратный индекс:
+      // находим все связи, у которых выбранный объект — to_id.
+      //
+      // Например:
+      // d2 -> s1
+      // d3 -> s1
+      const incoming =
+        incomingByDomain.get(domain)?.get(subjectId) ?? [];
+
+      for (const item of incoming) {
+
+        const edge = makeRenderableEdge(
+          domain,
+          item.fromId,
+          item.tuple,
+          coordinatesById
+        );
+
+        // Проверяем существование начального объекта,
+        // корректность геометрии и допустимый радиус
+        if (
+          edge &&
+          economicSubjectIds.has(edge.from_id) &&
+          edge.distance_km <= radius &&
+          !addedEdgeIds.has(edge.id)
+        ) {
+          result.push(edge);
+          addedEdgeIds.add(edge.id);
+        }
+      }
+    }
+
+    return result;
+
+  }, [
+    selectedSubject,
+    edges,
+    config,
+    selection,
+    availableDomains,
+    coordinatesById,
+    economicSubjectIds,
+    incomingByDomain,
+  ]);
 
   // Ищем прямые связи между двумя выбранными вершинами.
   const selectedPairConnections = useMemo(() => {
+
+    // Проверяем, что выбраны ровно две вершины
     if (selectedSubjectIds.length !== 2) {
       return [];
     }
 
     const [firstId, secondId] = selectedSubjectIds;
 
-    return visibleEdges.filter((edge) => {
-      const { from_id, to_id } = edge.properties;
+    // selectedConnections уже содержит связи первой вершины.
+    // Поэтому проверяем только наличие второй вершины
+    // в качестве from_id или to_id.
+    return selectedConnections.filter(
+      (edge) =>
+        (edge.from_id === firstId && edge.to_id === secondId) ||
+        (edge.from_id === secondId && edge.to_id === firstId)
+    );
 
-      // Проверяем оба направления связи.
-      return (
-        (from_id === firstId && to_id === secondId) ||
-        (from_id === secondId && to_id === firstId)
-      );
-    });
-  }, [visibleEdges, selectedSubjectIds]);
+  }, [selectedConnections, selectedSubjectIds]);
 
   // Если выбрана одна вершина — показываем её связи.
   // Если выбраны две — только связь между выбранной парой.
@@ -397,7 +630,7 @@ export default function MapView({
       [...connectionsForSelection]
         .sort(
           (a, b) =>
-            b.properties.weight - a.properties.weight,
+            b.weight - a.weight,
         )
         .slice(0, 5),
     [connectionsForSelection],
@@ -506,37 +739,32 @@ export default function MapView({
             а остальные связи, не относящиеся к нему, становятся прозрачными */}
         {edgesToRender.map((edge) => {
 
-          // Проверяем, относится ли связь к текущему выбору.
+          // Проверяем, относится ли связь к выбранному объекту.
           const isSelectedConnection = connectionsForSelection.some(
-            (connection) =>
-              connection.properties.id === edge.properties.id,
+            (connection) => connection.id === edge.id
           );
 
           // Вычисляем толщину линии в зависимости от веса связи
-          const edgeWeight = 1 + edge.properties.weight * 5;
+          const edgeWeight = 1 + edge.weight * 5;
 
           return (
             <Polyline
 
               // Уникальный ключ для каждой линии связи
-              key={edge.properties.id}
+              key={edge.id}
 
-              // Leaflet использует координаты в формате [широта, долгота],
-              // но в GeoJSON они представлены в формате [долгота, широта]
-              // Координаты нужны для построения линии между объектами на карте
-              positions={edge.geometry.coordinates.map(
-                ([longitude, latitude]) =>
-                  [latitude, longitude] as [number, number]
-              )}
+              // Координаты уже преобразованы в формат Leaflet: [latitude, longitude].
+              positions={edge.positions}
 
               // Настройки стиля линии связи
               pathOptions={{
+
                 // Цвет связи
                 // Если связь относится к выбранному объекту, используем специальный цвет SELECTED_EDGE_COLOR
                 // Если связь не относится к выбранному объекту, используем цвет, соответствующий домену связи из DOMAIN_COLORS
                 color: isSelectedConnection
                   ? SELECTED_EDGE_COLOR
-                  : DOMAIN_COLORS[edge.properties.domain],
+                  : DOMAIN_COLORS[edge.domain],
 
                 // Увеличиваем толщину выделенных связей
                 // Если связь относится к выбранному объекту, увеличиваем толщину линии до 5 пикселей
@@ -558,9 +786,9 @@ export default function MapView({
               <Tooltip>
                 {/* Отображаем название домена связи и расстояние между объектами */}
                 {config.domains.find(
-                  (item) => item.id === edge.properties.domain
-                )?.label ?? edge.properties.domain}:{" "}
-                {edge.properties.distance_km.toFixed(1)} км
+                  (item) => item.id === edge.domain
+                )?.label ?? edge.domain}:{" "}
+                {edge.distance_km.toFixed(1)} км
               </Tooltip>
             </Polyline>
           );
@@ -677,13 +905,13 @@ export default function MapView({
                     <div className="mt-2 space-y-1">
                       {selectedPairConnections.map((edge) => (
                         <p
-                          key={edge.properties.id}
+                          key={edge.id}
                           className="font-medium text-teal-700"
                         >
                           Прямая связь найдена:{" "}
-                          {DOMAIN_LABELS[edge.properties.domain]}
+                          {DOMAIN_LABELS[edge.domain]}
                           {" · "}
-                          {edge.properties.distance_km.toFixed(1)} км
+                          {edge.distance_km.toFixed(1)} км
                         </p>
                       ))}
                     </div>
@@ -789,13 +1017,13 @@ export default function MapView({
                     // входящая (к выбранному объекту)
                     // или исходящая (от выбранного объекта)
                     const isOutgoing =
-                      edge.properties.from_id ===
+                      edge.from_id ===
                       selectedSubject.properties.id;
 
                     // Определяем ID связанного объекта в зависимости от типа связи
                     const relatedId = isOutgoing
-                      ? edge.properties.to_id  // Входящая связь: предложение
-                      : edge.properties.from_id;  // Исходящая связь: спрос
+                      ? edge.to_id  // Входящая связь: предложение
+                      : edge.from_id;  // Исходящая связь: спрос
 
                     // Находим связанный объект в данных data.features по его ID
                     // Это нужно для того, чтобы получить его ID и название
@@ -815,7 +1043,7 @@ export default function MapView({
 
                     return (
                       <div
-                        key={edge.properties.id}
+                        key={edge.id}
                         className="flex flex-col justify-between gap-2 rounded-lg border border-slate-200 p-3 sm:flex-row sm:items-center"
                       >
                         <div>
@@ -834,7 +1062,7 @@ export default function MapView({
                               : "Входящая связь"}
                             {" · "}
                             {DOMAIN_LABELS[
-                              edge.properties.domain
+                              edge.domain
                             ]}
                           </p>
                         </div>
@@ -843,17 +1071,17 @@ export default function MapView({
                           <p>
                             Вес:{" "}
                             <strong>
-                              {edge.properties.weight.toFixed(2)}
+                              {edge.weight.toFixed(2)}
                             </strong>
                             {" "}
                             ({Math.round(
-                              edge.properties.weight * 100,
+                              edge.weight * 100,
                             )}%)
                           </p>
 
                           <p>
                             Расстояние:{" "}
-                            {edge.properties.distance_km.toFixed(1)}
+                            {edge.distance_km.toFixed(1)}
                             {" км"}
                           </p>
                         </div>
