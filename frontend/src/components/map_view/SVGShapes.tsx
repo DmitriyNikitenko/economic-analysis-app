@@ -95,7 +95,7 @@ export function SubjectShape({
     const [positions, setPositions] = useState<LatLng[]>([]);
 
     // В зависимости от типа объекта выбираем нужный массив координат
-    const offsets = SHAPE_OFFSETS[kind];
+    const offsets = SHAPE_OFFSETS[kind] ?? [];  // если kind не найден, используем пустой массив
 
     // Расчёт координат вершин фигуры при изменении масштаба карты или перемещении карты
     useEffect(() => {

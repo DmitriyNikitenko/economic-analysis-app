@@ -1,22 +1,28 @@
 {
-  "generated_at": "2026-11-25T13:19:59+03:00",
+  "generated_at": "2026-11-27T23:25:16+03:00",
   "region": {
     "all": {
-      "node_count": 564,
-      "edge_count": 1155,
-      "avg_degree": 4.1,
+      "node_count": 1273,
+      "edge_count": 7924,
+      "avg_degree": 12.45,
+      "low_data": false
+    },
+    "goods": {
+      "node_count": 1084,
+      "edge_count": 4738,
+      "avg_degree": 8.74,
       "low_data": false
     },
     "labor": {
-      "node_count": 481,
-      "edge_count": 728,
-      "avg_degree": 3.03,
+      "node_count": 487,
+      "edge_count": 1769,
+      "avg_degree": 7.26,
       "low_data": false
     },
     "money": {
-      "node_count": 466,
-      "edge_count": 427,
-      "avg_degree": 1.83,
+      "node_count": 468,
+      "edge_count": 1417,
+      "avg_degree": 6.06,
       "low_data": false
     }
   },
@@ -25,21 +31,27 @@
       "id": "relation/1701436",
       "name": "городской округ Ярославль",
       "all": {
-        "node_count": 564,
-        "edge_count": 1155,
-        "avg_degree": 4.1,
+        "node_count": 1273,
+        "edge_count": 7924,
+        "avg_degree": 12.45,
+        "low_data": false
+      },
+      "goods": {
+        "node_count": 1084,
+        "edge_count": 4738,
+        "avg_degree": 8.74,
         "low_data": false
       },
       "labor": {
-        "node_count": 481,
-        "edge_count": 728,
-        "avg_degree": 3.03,
+        "node_count": 487,
+        "edge_count": 1769,
+        "avg_degree": 7.26,
         "low_data": false
       },
       "money": {
-        "node_count": 466,
-        "edge_count": 427,
-        "avg_degree": 1.83,
+        "node_count": 468,
+        "edge_count": 1417,
+        "avg_degree": 6.06,
         "low_data": false
       }
     }
