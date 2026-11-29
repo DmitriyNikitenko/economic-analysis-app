@@ -12,51 +12,64 @@ type PixelOffset = [number, number];  // смещение по X, смещени
 
 const SHAPE_SCALE = 1.5;  // коэффициент масштабирования для фигур
 
+const HEXAGON: PixelOffset[] = [
+    [-5, 0],
+    [-2.5, -4.33],
+    [2.5, -4.33],
+    [5, 0],
+    [2.5, 4.33],
+    [-2.5, 4.33],
+];
+
+const SQUARE: PixelOffset[] = [
+    [-4, -4],
+    [4, -4],
+    [4, 4],
+    [-4, 4],
+];
+
+const TRIANGLE: PixelOffset[] = [
+    [0, -5],
+    [5, 4],
+    [-5, 4],
+];
+
+const DIAMOND: PixelOffset[] = [
+    [0, -5],
+    [5, 0],
+    [0, 5],
+    [-5, 0],
+];
+
 // Задаём геометрию каждой фигуры через координаты её вершин относительно центра объекта
 // Record<SubjectKind, PixelOffset[]> означает:
 //  для каждого допустимого типа объекта должна быть запись 
 // в виде массива смещений вершин фигуры
 const SHAPE_OFFSETS: Record<SubjectKind, PixelOffset[]> = {
-    // населенный пункт: ●
-    // Мы не создаем многоугольник для населенного пункта, 
-    // а используем CircleMarker, поэтому массив смещений пустой
-    settlement: [],  
+    settlement: [],
+    residence: HEXAGON,
 
-    // жилое здание: ⬣
-    residence: [
-        [-5, 0],
-        [-2.5, -4.33],
-        [2.5, -4.33],
-        [5, 0],
-        [2.5, 4.33],
-        [-2.5, 4.33],
-    ],
+    // Финансовые организации — квадрат
+    atm: SQUARE,
+    bank_branch: SQUARE,
+    financial_office: SQUARE,
+    microfinance: SQUARE,
 
-    // банк: ■
-    // 4 точки образуют квадрат:
-    // (-4, -4) ●  ● (4, -4)
-    // (-4, 4)  ●  ● (4, 4)
-    bank: [
-        [-4, -4],
-        [4, -4],
-        [4, 4],
-        [-4, 4],
-    ],
+    // Предприятия торговли и услуг — ромб
+    food_service: DIAMOND,
+    personal_service: DIAMOND,
+    shop_food: DIAMOND,
+    shop_goods: DIAMOND,
+    supermarket: DIAMOND,
 
-    // работодатель: ▲
-    employer: [
-        [0, -5],
-        [5, 4],
-        [-5, 4],
-    ],
-
-    // магазин: ◆
-    shop: [
-        [0, -5],
-        [5, 0],
-        [0, 5],
-        [-5, 0],
-    ],
+    // Работодатели и офисы — треугольник
+    industrial_area: TRIANGLE,
+    industrial_facility: TRIANGLE,
+    office_company: TRIANGLE,
+    office_government: TRIANGLE,
+    office_nonprofit: TRIANGLE,
+    office_other: TRIANGLE,
+    office_professional: TRIANGLE,
 };
 
 // Интерфейс компонента SubjectShape, который принимает координаты и тип объекта
@@ -95,7 +108,7 @@ export function SubjectShape({
     const [positions, setPositions] = useState<LatLng[]>([]);
 
     // В зависимости от типа объекта выбираем нужный массив координат
-    const offsets = SHAPE_OFFSETS[kind] ?? [];  // если kind не найден, используем пустой массив
+    const offsets = SHAPE_OFFSETS[kind] ?? DIAMOND;  // если kind не найден, используем ромб по умолчанию
 
     // Расчёт координат вершин фигуры при изменении масштаба карты или перемещении карты
     useEffect(() => {

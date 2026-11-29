@@ -14,11 +14,32 @@ export type Role = "supply" | "demand";  /* Роль объекта: спрос 
 export type LayerId = "objects" | "roles" | "edges" | "district_degree";  /* Идентификаторы слоёв карты: объекты, роли, связи */
 export type DomainSelection = Domain | "all";  /* Выбор домена для отображения: конкретный домен или все доступные */
 
+/* Типы объектов на карте */
+export type SubjectKind =
+  | "settlement"
+  | "residence"
+  | "atm"
+  | "bank_branch"
+  | "financial_office"
+  | "microfinance"
+  | "food_service"
+  | "personal_service"
+  | "shop_food"
+  | "shop_goods"
+  | "supermarket"
+  | "industrial_area"
+  | "industrial_facility"
+  | "office_company"
+  | "office_government"
+  | "office_nonprofit"
+  | "office_other"
+  | "office_professional";
+
 /* Свойства экономического объекта */
 export type SubjectProperties = {
   id: string;
   name: string;
-  kind: "settlement" | "residence" | "bank" | "employer" | "shop";  /* Тип объекта: населённый пункт, жилое здание, банк, работодатель, магазин */
+  kind: SubjectKind;
   district_id: string;
   address?: string | null;
   domains: Partial<Record<Domain, { role: Role; capacity: number }>>;
