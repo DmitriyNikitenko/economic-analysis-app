@@ -36,9 +36,28 @@ export const SELECTED_EDGE_COLOR = "#00BFFF";
 export const KIND_LABELS: Record<SubjectProperties["kind"], string> = {
     settlement: "Населённый пункт",
     residence: "Жилое здание",
-    bank: "Банк",
-    employer: "Работодатель",
-    shop: "Магазин",
+
+    // Финансовые организации
+    atm: "Банкомат",
+    bank_branch: "Отделение банка",
+    financial_office: "Финансовый офис",
+    microfinance: "Микрофинансовая организация",
+
+    // Товары и услуги
+    food_service: "Предприятие питания",
+    personal_service: "Предприятие бытовых услуг",
+    shop_food: "Продуктовый магазин",
+    shop_goods: "Магазин товаров",
+    supermarket: "Супермаркет",
+
+    // Работодатели
+    industrial_area: "Промышленная территория",
+    industrial_facility: "Промышленное предприятие",
+    office_company: "Офис компании",
+    office_government: "Государственное учреждение",
+    office_nonprofit: "Некоммерческая организация",
+    office_other: "Другой офис",
+    office_professional: "Профессиональный офис",
 };
 
 // Определяем единицу измерения ёмкости в зависимости от типа объекта и домена
@@ -63,6 +82,11 @@ export function getCapacityUnit(
     // Ёмкость: Количество работников, которых работодатель хочет нанять (число открытых вакансий)
     if (domain === "labor" && kind === "employer") {
         return "вакансий";
+    }
+
+    // Товары и услуги: ёмкость задаётся в условных модельных единицах
+    if (domain === "goods") {
+        return "усл. ед.";
     }
 
     // Для остальных сочетаний единица измерения не определена

@@ -66,17 +66,17 @@ export default function MapLegend({
 
                         <span>
                             <span style={{ color: "#457b9d" }}>■</span>{" "}
-                            Банк
+                            Финансовая организация
                         </span>
 
                         <span>
                             <span style={{ color: "#457b9d" }}>▲</span>{" "}
-                            Работодатель
+                            Работодатель / офис
                         </span>
 
                         <span>
                             <span style={{ color: "#457b9d" }}>◆</span>{" "}
-                            Магазин
+                            Магазин / торговля / услуги
                         </span>
                     </>
                 )}
