@@ -1,0 +1,41 @@
+name: Frontend Docker Compose
+
+on:
+  push:
+    paths:
+      - "frontend/**"
+      - "docker-compose.yml"
+      - ".github/workflows/frontend-docker.yml"
+  pull_request:
+    paths:
+      - "frontend/**"
+      - "docker-compose.yml"
+      - ".github/workflows/frontend-docker.yml"
+  workflow_dispatch:
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build frontend image
+        run: docker compose build frontend
+
+      - name: Start frontend and wait for health check
+        run: docker compose up -d --wait frontend
+
+      - name: Smoke test
+        run: |
+          curl --fail --silent --show-error http://localhost:5173/ | grep -q 'id="root"'
+          curl --fail --silent --show-error http://localhost:5173/data/layers.config.json > /dev/null
+
+      - name: Print logs on failure
+        if: failure()
+        run: docker compose logs frontend
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
