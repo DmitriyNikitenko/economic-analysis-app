@@ -4,6 +4,7 @@ from pathlib import Path
 from backend.economy.models import Subject, Edge, District, Metric
 from backend.economy.repository import Repository
 from backend.export_gjs.validator import validate_export_data
+from backend.config import Config
 
 
 def build_subjects_geojson(subjects: list[Subject]) -> dict:
@@ -107,6 +108,29 @@ def build_metrics_json(metrics: list[Metric], districts: list[District]) -> dict
     }
 
 
+def build_layers_config_json(cfg: Config) -> dict:
+    return {
+        "show_all_domains_option": cfg.show_all_domains_option,
+        "domains": [
+            {
+                "id": d.id,
+                "label": d.label,
+                "enabled": d.enabled,
+                "radius_km": d.radius_km,
+            }
+            for d in cfg.domains.values()
+        ],
+        "layers": [
+            {
+                "id": layer.id,
+                "label": layer.label,
+                "enabled": layer.enabled,
+            }
+            for layer in cfg.layers
+        ],
+    }
+
+
 def _write_json(path: Path, data: dict, *, compact: bool = True) -> None:
     with open(path, "w", encoding="utf-8") as f:
         if compact:
@@ -115,7 +139,7 @@ def _write_json(path: Path, data: dict, *, compact: bool = True) -> None:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-def run_export(repo: Repository, output_dir: str | Path, enabled_domains: list[str]) -> None:
+def run_export(repo: Repository, output_dir: str | Path, enabled_domains: list[str], cfg: Config | None = None) -> None:
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
 
@@ -139,3 +163,10 @@ def run_export(repo: Repository, output_dir: str | Path, enabled_domains: list[s
     _write_json(out_path / "edges.json", build_edges_json(edges, subjects))
     _write_json(out_path / "districts.geojson", build_districts_geojson(districts))
     _write_json(out_path / "metrics.json", build_metrics_json(metrics, districts), compact=False)
+
+    if cfg is not None:
+            _write_json(
+                out_path / "layers.config.json",
+                build_layers_config_json(cfg),
+                compact=False,
+            )
