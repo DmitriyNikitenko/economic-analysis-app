@@ -1,0 +1,38 @@
+name: Backend Docker Compose
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - "tests/backend/**"
+      - "config/**"
+      - "requirements*.txt"
+      - "docker-compose.yml"
+      - ".dockerignore"
+      - ".github/workflows/backend-docker.yml"
+      - "tests/backend/fixtures/yaroslavl_oblast-latest.osm.pbf"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "tests/backend/**"
+      - "config/**"
+      - "requirements*.txt"
+      - "docker-compose.yml"
+      - ".dockerignore"
+      - ".github/workflows/backend-docker.yml"
+      - "tests/backend/fixtures/yaroslavl_oblast-latest.osm.pbf"
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build backend image
+        run: docker compose build backend
+
+      - name: Unit tests and PBF pipeline smoke test
+        run: docker compose --profile ci run --rm backend

@@ -13,3 +13,13 @@ services:
       timeout: 3s
       retries: 5
       start_period: 5s
+
+  # One-shot CI container: unit tests -> offline graph from PBF -> pipeline smoke test.
+  # Profiled so plain `docker compose up` still starts only the frontend.
+  backend:
+    profiles: ["ci"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: economic-analysis-backend:local
+    command: ["sh", "/app/backend/checks.sh"]
