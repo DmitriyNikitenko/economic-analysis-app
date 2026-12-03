@@ -60,6 +60,23 @@ export const KIND_LABELS: Record<SubjectProperties["kind"], string> = {
     office_professional: "Профессиональный офис",
 };
 
+// Типы объектов, которые выступают предложением в соответствующих доменах
+const FINANCIAL_KINDS = new Set<SubjectProperties["kind"]>([
+    "atm",
+    "bank_branch",
+    "financial_office",
+    "microfinance",
+]);
+const EMPLOYER_KINDS = new Set<SubjectProperties["kind"]>([
+    "industrial_area",
+    "industrial_facility",
+    "office_company",
+    "office_government",
+    "office_nonprofit",
+    "office_other",
+    "office_professional",
+]);
+
 // Определяем единицу измерения ёмкости в зависимости от типа объекта и домена
 export function getCapacityUnit(
     kind: SubjectProperties["kind"],
@@ -70,8 +87,8 @@ export function getCapacityUnit(
         return "человек";  // единица измерения
     }
 
-    // Ёмкость: условная мощность банка — способность обслуживать финансовые потребности населения
-    if (domain === "money" && kind === "bank") {
+    // Ёмкость: условная мощность финансовой организации — способность обслуживать финансовые потребности населения
+    if (domain === "money" && FINANCIAL_KINDS.has(kind)) {
         return "усл. ед.";
     }
     // Ёмкость: Трудоспособное население — потенциальная рабочая сила, которая может быть доступна работодателям
@@ -80,7 +97,7 @@ export function getCapacityUnit(
     }
 
     // Ёмкость: Количество работников, которых работодатель хочет нанять (число открытых вакансий)
-    if (domain === "labor" && kind === "employer") {
+    if (domain === "labor" && EMPLOYER_KINDS.has(kind)) {
         return "вакансий";
     }
 
