@@ -58,6 +58,7 @@ class Config:
     layers: tuple[LayerConfig, ...]
     show_all_domains_option: bool
     graph: GraphConfig = GraphConfig()
+    top_places_limit: int = 15
 
     @property
     def enabled_domains(self) -> list[str]:
@@ -138,6 +139,11 @@ def load_config(path: str | Path = CONFIG_PATH) -> Config:
 
         bbox = tuple(float(v) for v in raw_bbox)
 
+    raw_limit = data.get("top_places_limit")
+    top_places_limit = 15 if raw_limit is None else int(raw_limit)
+    if top_places_limit <= 0:
+        raise ConfigError(f"top_places_limit должен быть > 0, сейчас {top_places_limit}")
+
     return Config(
         region_id=str(_require(region, "id", "region")),
         region_name=str(_require(region, "name", "region")),
@@ -151,6 +157,7 @@ def load_config(path: str | Path = CONFIG_PATH) -> Config:
         layers=tuple(layers),
         show_all_domains_option=bool(data.get("show_all_domains_option", True)),
         graph=_parse_graph(data.get("graph")),
+        top_places_limit=top_places_limit,
     )
 
 

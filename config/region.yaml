@@ -20,6 +20,7 @@ paths:
   frontend_data: frontend/public/data
 
 low_data_threshold: 5 # если меньше 5 узлов в районе, метрика помечается ненадёжной
+top_places_limit: 15
 
 graph:
   model: equilibrium   # huff | equilibrium
