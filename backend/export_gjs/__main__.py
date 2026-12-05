@@ -14,7 +14,7 @@ def main() -> None:
     try:
         with connect(read_only=True) as con:
             repo = Repository(con)
-            run_export(repo, output_dir=cfg.paths.frontend_data, enabled_domains=cfg.enabled_domains)
+            run_export(repo, output_dir=cfg.paths.frontend_data, enabled_domains=cfg.enabled_domains, cfg=cfg)
     except Exception as e:
         sys.exit(f"Error while exporting data: {e}")
 
