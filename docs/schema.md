@@ -196,15 +196,37 @@
 {
   "generated_at": "2026-10-22T16:00:00+03:00",
   "region": {
-    "all":   { "node_count": 120, "edge_count": 310, "avg_degree": 5.2, "low_data": false },
-    "money": { "node_count": 70,  "edge_count": 140, "avg_degree": 4.0, "low_data": false }
+    "all": {
+      "node_count": 120,
+      "edge_count": 310,
+      "avg_degree": 5.2,
+      "low_data": false,
+      "top_places": [
+        {
+          "id": "s_n5123456",
+          "name": "Сбербанк",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": "ул. Кирова, 10",
+          "edge_count": 48,
+          "score": 48.0
+        }
+      ]
+    },
+    "money": {
+      "node_count": 70,
+      "edge_count": 140,
+      "avg_degree": 4.0,
+      "low_data": false,
+      "top_places": []
+    }
   },
   "districts": [
     {
       "id": "d_01",
       "name": "Западный",
-      "all":   { "node_count": 14, "edge_count": 30, "avg_degree": 4.3, "low_data": false },
-      "money": { "node_count": 8,  "edge_count": 12, "avg_degree": 3.0, "low_data": false }
+      "all":   { "node_count": 14, "edge_count": 30, "avg_degree": 4.3, "low_data": false, "top_places": [] },
+      "money": { "node_count": 8,  "edge_count": 12, "avg_degree": 3.0, "low_data": false, "top_places": [] }
     }
   ]
 }
