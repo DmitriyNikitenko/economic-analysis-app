@@ -188,6 +188,7 @@ def export_frontend(cfg):
             repo,
             output_dir=cfg.paths.frontend_data,
             enabled_domains=cfg.enabled_domains,
+            cfg=cfg,
         )
 
     print(f"Данные frontend сохранены: {cfg.paths.frontend_data}")

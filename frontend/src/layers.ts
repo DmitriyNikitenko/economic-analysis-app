@@ -108,12 +108,27 @@ export const DEFAULT_CONFIG: LayerConfig = {
   show_all_domains_option: true,
 };
 
-// Единый набор статистических показателей
+// Один объект из рейтинга мест притяжения
+export type TopPlace = {
+  id: string;
+  name: string | null;
+  kind: SubjectKind;
+  group?: string | null;
+  address?: string | null;
+  edge_count: number;
+  score: number;
+};
+
+// Единый набор статистических показателей региона или района
 export type MetricStats = {
   node_count: number;  // количество узлов
   edge_count: number;  // количество связей
   avg_degree: number;  // средняя степень узла
   low_data: boolean;  // флаг недостаточного количества данных
+
+  // Список наиболее популярных объектов
+  // Может отсутствовать или быть пустым
+  top_places?: TopPlace[];
 };
 
 // Статистика по всем доменам и отдельно по каждому домену
@@ -139,13 +154,12 @@ export type MetricsData = {
 
   // Начальное значение генератора случайных чисел,
   // использованное для синтетических данных
-  seed: number;  
-  
-  synthetic: boolean;
+  seed?: number;  
+  synthetic?: boolean;
 
   region: MetricsGroup & {
-    name: string;
-    boundary_is_approximate: boolean;
+    name?: string;
+    boundary_is_approximate?: boolean;
   };
 
   districts: DistrictMetrics[];

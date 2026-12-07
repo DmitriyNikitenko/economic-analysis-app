@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from backend.economy.models import Subject, Edge, District, Metric
 from backend.economy.repository import Repository
+from backend.metrics.calculator import compute_top_places
 from backend.export_gjs.validator import validate_export_data
 from backend.config import Config
 
@@ -74,8 +75,11 @@ def build_districts_geojson(districts: list[District]) -> dict:
     return {"type": "FeatureCollection", "features": features}
 
 
-def build_metrics_json(metrics: list[Metric], districts: list[District]) -> dict:
-    # Собираем словарь названий районов
+def build_metrics_json(
+    metrics: list[Metric],
+    districts: list[District],
+    top_places: dict[tuple[str, str | None, str], list[dict]] | None = None,
+) -> dict:
     district_names = {d.id: d.name for d in districts}
 
     res_region = {}
@@ -88,8 +92,10 @@ def build_metrics_json(metrics: list[Metric], districts: list[District]) -> dict
             "node_count": m.node_count,
             "edge_count": m.edge_count,
             "avg_degree": safe_avg,
-            "low_data": bool(m.low_data)
+            "low_data": bool(m.low_data),
         }
+        if top_places is not None:
+            metric_data["top_places"] = top_places.get((m.scope, m.district_id, m.domain), [])
 
         if m.scope == "region":
             res_region[m.domain] = metric_data
@@ -98,13 +104,14 @@ def build_metrics_json(metrics: list[Metric], districts: list[District]) -> dict
             if d_id not in districts_map:
                 districts_map[d_id] = {
                     "id": d_id,
-                    "name": district_names.get(d_id, "Неизвестный район")
+                    "name": district_names.get(d_id, "Неизвестный район"),
                 }
             districts_map[d_id][m.domain] = metric_data
+
     return {
         "generated_at": datetime.now().astimezone().replace(microsecond=0).isoformat(),
         "region": res_region,
-        "districts": list(districts_map.values())
+        "districts": list(districts_map.values()),
     }
 
 
@@ -158,15 +165,28 @@ def run_export(repo: Repository, output_dir: str | Path, enabled_domains: list[s
     # Проверяем целостность данных
     validate_export_data(subjects, edges, districts, enabled_domains)
 
+    limit = cfg.top_places_limit if cfg is not None else 15
+    top_places = compute_top_places(
+        subjects=subjects,
+        edges=edges,
+        district_ids=[d.id for d in districts],
+        domains=enabled_domains,
+        limit=limit,
+    )
+
     # Формируем и пишем файлы по очереди, не держа все словари в памяти одновременно
     _write_json(out_path / "subjects.geojson", build_subjects_geojson(subjects))
     _write_json(out_path / "edges.json", build_edges_json(edges, subjects))
     _write_json(out_path / "districts.geojson", build_districts_geojson(districts))
-    _write_json(out_path / "metrics.json", build_metrics_json(metrics, districts), compact=False)
+    _write_json(
+        out_path / "metrics.json",
+        build_metrics_json(metrics, districts, top_places),
+        compact=False,
+    )
 
     if cfg is not None:
-            _write_json(
-                out_path / "layers.config.json",
-                build_layers_config_json(cfg),
-                compact=False,
-            )
+        _write_json(
+            out_path / "layers.config.json",
+            build_layers_config_json(cfg),
+            compact=False,
+        )
