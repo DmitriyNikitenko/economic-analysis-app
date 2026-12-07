@@ -9,9 +9,10 @@
     Fragment - позволяет сгруппировать несколько элементов без дополнительного HTML-контейнера
     useCallback - сохраняет функцию между рендерами, пока не меняются её зависимости
     useMemo - для мемоизации вычисленных значений
+    useEffect - позволяет выполнять побочные эффекты в функциональных компонентах
     useState - хранит состояние компонента
 */
-import { Fragment, useCallback, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 
 /* Импорт компонентов React Leaflet 
     MapContainer - Создаёт контейнер интерактивной карты
@@ -20,6 +21,7 @@ import { Fragment, useCallback, useMemo, useState } from "react";
     Polyline - слой для отображения линий (например, связей между объектами)
     CircleMarker - слой для отображения кругов (например, объектов и ролей)
     Tooltip - всплывающая подсказка при наведении на элементы карты
+    useMap - хук для доступа к экземпляру карты Leaflet
 */  
 import {
   CircleMarker,
@@ -27,7 +29,8 @@ import {
   MapContainer,
   Polyline,
   TileLayer,
-  Tooltip
+  Tooltip,
+  useMap,
 } from "react-leaflet";
 
 /*
@@ -74,7 +77,9 @@ import {
   buildCoordinatesById,
   makeRenderableEdge,
   type RenderEdge,
+  type Coordinates,
 } from "../../utils/edgeGeometry";
+import TopPlacesPanel from "./TopPlacesPanel";
 
 // Типизация входных параметров Props
 type Props = {
@@ -87,6 +92,43 @@ type Props = {
   selection: DomainSelection;
   availableDomains: Domain[];
 };
+
+// Центрирует карту по координатам выбранного объекта
+// Компонент должен находиться внутри MapContainer
+function FocusMapOnSubject({
+  subjectId,
+  requestKey,
+  coordinatesById,
+}: {
+  subjectId: string | null;
+  requestKey: number;
+  coordinatesById: ReadonlyMap<string, Coordinates>;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!subjectId) return;
+
+    const coordinates = coordinatesById.get(subjectId);
+
+    if (!coordinates) return;
+
+    const [longitude, latitude] = coordinates;
+
+    // Приближаем карту и перемещаем центр к объекту
+    map.flyTo(
+      [latitude, longitude],
+      Math.max(map.getZoom(), 16),
+      {
+        animate: true,
+        duration: 0.8,
+      }
+    );
+
+  }, [subjectId, requestKey, coordinatesById, map]);
+
+  return null;
+}
 
 // Основной компонент MapView
 // Здесь компонент получает все параметры, объявленные в Props, 
@@ -107,6 +149,18 @@ export default function MapView({
   const [selectedSubjectIds, setSelectedSubjectIds] =
     useState<string[]>([]);
 
+  // Район, для которого сейчас показываем топ объектов.
+  const [selectedDistrictId, setSelectedDistrictId] =
+    useState<string | null>(null);
+
+  // Объект, выбранный именно из панели топа.
+  const [focusSubjectId, setFocusSubjectId] =
+    useState<string | null>(null);
+
+  // Счётчик нужен, чтобы повторный клик по тому же объекту
+  // тоже мог повторно центрировать карту.
+  const [focusRequestKey, setFocusRequestKey] = useState(0);
+
   // Обработка выбора вершины.
   const handleSubjectSelect = useCallback((subjectId: string) => {
     setSelectedSubjectIds((current) => {
@@ -125,6 +179,7 @@ export default function MapView({
       return [current[1], subjectId];
     });
   }, []);
+
 
   // Код определяет область, в пределах которой будет отображаться карта
   // используя геометрию районов из GeoJSON. 
@@ -166,6 +221,47 @@ export default function MapView({
     return result;
   }, [districts]);
 
+  // Определяем, откуда получать top_places:
+  // если выбран район — берём статистику района;
+  // если район не выбран — берём статистику региона.
+  const topPlacesStats = useMemo(() => {
+    const districtMetrics = selectedDistrictId
+      ? metrics.districts.find(
+        (district) => district.id === selectedDistrictId
+      )
+      : undefined;
+
+    const source = selectedDistrictId
+      ? districtMetrics
+      : metrics.region;
+
+    if (!source) return undefined;
+
+    // При выборе "Все" используем all.
+    // При выборе конкретного домена: money, labor или goods.
+    return selection === "all"
+      ? source.all
+      : source[selection];
+
+  }, [metrics, selectedDistrictId, selection]);
+
+  // Получаем массив объектов рейтинга.
+  const topPlaces = topPlacesStats?.top_places ?? [];
+
+  // Подпись выбранной территории.
+  const topPlacesScopeLabel = selectedDistrictId
+    ? `Район: ${districtNameById.get(selectedDistrictId) ?? selectedDistrictId
+    }`
+    : metrics.region.name
+      ? `Регион: ${metrics.region.name}`
+      : "Весь регион";
+
+  // Подпись текущего домена.
+  const topPlacesDomainLabel = selection === "all"
+    ? "Все домены"
+    : DOMAIN_LABELS[selection];
+
+
   // Фильтрация экономических объектов
   // Населённые пункты показываются всегда,
   // остальные объекты — только при наличии активного домена
@@ -179,6 +275,12 @@ export default function MapView({
           return true;
         }
 
+        // Объект, выбранный из топа, тоже должен отображаться,
+        // даже если не попадает под текущий фильтр домена.
+        if (selectedSubjectIds.includes(props.id)) {
+          return true;
+        }
+
         // Остальные объекты должны участвовать
         // хотя бы в одном выбранном экономическом домене
         return availableDomains.some(
@@ -187,7 +289,7 @@ export default function MapView({
             Boolean(props.domains?.[domain]),
         );
       }),
-    [data, availableDomains, selection],
+    [data, availableDomains, selection, selectedSubjectIds],
   );
 
   // Индекс координат объектов по ID
@@ -203,6 +305,34 @@ export default function MapView({
     () => buildCoordinatesById(data),
     [data]
   );
+
+
+  // Множество ID объектов, для которых есть координаты.
+  // Это позволит отключить в панели элементы,
+  // которые нельзя отобразить на карте.
+  const availablePlaceIds = useMemo(
+    () => new Set(coordinatesById.keys()),
+    [coordinatesById]
+  );
+
+  // Обработка клика по объекту в панели топа.
+  const handleTopPlaceSelect = useCallback((subjectId: string) => {
+
+    // Проверяем, что у объекта есть координаты.
+    if (!coordinatesById.has(subjectId)) return;
+
+    // Устанавливаем выбранный объект.
+    // Сбрасываем возможный выбор второй вершины.
+    setSelectedSubjectIds([subjectId]);
+
+    // Запрашиваем центрирование карты.
+    setFocusSubjectId(subjectId);
+
+    // Позволяем повторно центрировать карту при повторном клике.
+    setFocusRequestKey((current) => current + 1);
+
+  }, [coordinatesById]);
+
 
   // Множество экономических объектов, которые сейчас
   // доступны для отображения связей
@@ -675,27 +805,43 @@ export default function MapView({
         )
         : NO_DATA_COLOR;
 
+      // Проверяем, выбран ли этот район.
+      const isSelectedDistrict = districtId === selectedDistrictId;
+
+      // Обычная прозрачность заливки района.
+      const baseFillOpacity = !coloringEnabled
+        ? 0.07
+        : hasReliableData
+          ? 0.65
+            : 0.2;
+
       // Возвращаем объект стиля для района
       return {
-        color: "#64748b",
-        weight: 1.5,
-        opacity: 0.9,
+        // Выбранный район обводим синим цветом.
+        color: isSelectedDistrict ? "#0284c7" : "#64748b",
+
+        // Делаем его границу толще.
+        weight: isSelectedDistrict ? 3 : 1.5,
+
+        opacity: 0.95,
         fillColor,
-        fillOpacity: !coloringEnabled
-          ? 0.07
-          : hasReliableData
-            ? 0.65
-            : 0.2,
+
+        // Немного усиливаем заливку выбранного района.
+        fillOpacity: isSelectedDistrict
+          ? Math.max(baseFillOpacity, 0.28)
+          : baseFillOpacity,
       };
     },
     // Пересчитываем функцию только при изменении статистики районов,
     // диапазона средней степени узлов или видимости слоя district_degree
-    [districtStatsById, districtDegreeRange, visibleLayers.district_degree],
+    [districtStatsById, districtDegreeRange, visibleLayers.district_degree, selectedDistrictId],
   );
 
   // Подписи районов на карте
   const bindDistrictLabel = useCallback((feature: Feature, layer: Layer) => {
     const name = feature.properties?.name;
+    const districtId = feature.properties?.id;
+
     if (typeof name === "string" && name.trim()) {
       layer.bindTooltip(name, {
         permanent: true,
@@ -703,6 +849,14 @@ export default function MapView({
         className: "district-label",
         opacity: 0.95,
         interactive: false,
+      });
+    }
+
+    // Теперь при клике на полигон района
+    // панель будет брать top_places именно из этого района.
+    if (typeof districtId === "string") {
+      layer.on("click", () => {
+        setSelectedDistrictId(districtId);
       });
     }
   }, []);
@@ -720,7 +874,15 @@ export default function MapView({
         maxBoundsViscosity={1}
         style={{ height: "560px", width: "100%" }}
       >
+        {/* Автоматическое масштабирование карты под границы региона */}
         <FitMapToRegion bounds={regionBounds} />
+
+        {/* Центрирование карты на выбранном объекте */}
+        <FocusMapOnSubject
+          subjectId={focusSubjectId}
+          requestKey={focusRequestKey}
+          coordinatesById={coordinatesById}
+        />
         
         {/* Фоновая карта */}
         {/* TileLayer загружает фон OpenStreetMap, на котором отображаются районы и экономические данные */}
@@ -794,8 +956,9 @@ export default function MapView({
           );
         })}
 
-        {/* Отображение экономических объектов и их ролей */}
-        {(visibleLayers.objects || visibleLayers.roles) && subjects.map((feature) => {
+        {/* Отображение экономических объектов, их ролей, и выбранных объектов */}
+        {(visibleLayers.objects || visibleLayers.roles || selectedSubjectIds.length > 0) &&
+          subjects.map((feature) => {
           const props = feature.properties;
           const [longitude, latitude] = feature.geometry.coordinates;
           
@@ -839,8 +1002,8 @@ export default function MapView({
                 );
               })}
 
-              {/* Отрисовка основного круга объекта, если слой объектов включен */}
-              {visibleLayers.objects && (
+              {/* Отрисовка основного круга объекта, если слой объектов включен или объект выбран */}
+              {(visibleLayers.objects || selectedSubjectIds.includes(props.id)) && (
                 <SubjectShape
                   latitude={latitude}
                   longitude={longitude}
@@ -862,6 +1025,19 @@ export default function MapView({
         availableDomains={availableDomains}
         config={config}
         hasSelectedConnections={hasSelectedConnections}
+      />
+
+      {/* Топ наиболее популярных объектов притяжения */}
+      <TopPlacesPanel
+        places={topPlaces}
+        scopeLabel={topPlacesScopeLabel}
+        domainLabel={topPlacesDomainLabel}
+        hasStats={topPlacesStats !== undefined}
+        selectedPlaceId={selectedSubjectId}
+        availablePlaceIds={availablePlaceIds}
+        isDistrictSelected={selectedDistrictId !== null}
+        onClearDistrict={() => setSelectedDistrictId(null)}
+        onSelectPlace={handleTopPlaceSelect}
       />
 
       {/* Карточка выбранного объекта */}

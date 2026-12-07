@@ -1,29 +1,577 @@
 {
-  "generated_at": "2026-11-27T23:25:16+03:00",
+  "generated_at": "2026-12-07T15:53:49+03:00",
   "region": {
     "all": {
-      "node_count": 1273,
-      "edge_count": 7924,
-      "avg_degree": 12.45,
-      "low_data": false
+      "node_count": 1298,
+      "edge_count": 8229,
+      "avg_degree": 12.68,
+      "low_data": false,
+      "top_places": [
+        {
+          "id": "s_w89549901",
+          "name": "Сбербанк",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": "Советская улица, 34",
+          "edge_count": 146,
+          "score": 146.0
+        },
+        {
+          "id": "s_w151365638",
+          "name": "УФСБ",
+          "kind": "office_government",
+          "group": "office",
+          "address": null,
+          "edge_count": 105,
+          "score": 105.0
+        },
+        {
+          "id": "s_n4220117087",
+          "name": "Согаз",
+          "kind": "office_company",
+          "group": "office",
+          "address": null,
+          "edge_count": 83,
+          "score": 83.0
+        },
+        {
+          "id": "s_n1038004955",
+          "name": null,
+          "kind": "industrial_facility",
+          "group": "industry",
+          "address": "Волжская набережная, 59",
+          "edge_count": 82,
+          "score": 82.0
+        },
+        {
+          "id": "s_n2630169859",
+          "name": "Департамент здравоохранения и фармации ЯО. Информационно-аналитический отдел",
+          "kind": "office_government",
+          "group": "office",
+          "address": "Советская улица, 11/9",
+          "edge_count": 80,
+          "score": 80.0
+        },
+        {
+          "id": "s_n4299719290",
+          "name": "ЯрГУ им. П.Г. Демидова",
+          "kind": "office_government",
+          "group": "office",
+          "address": null,
+          "edge_count": 80,
+          "score": 80.0
+        },
+        {
+          "id": "s_n569199453",
+          "name": "Военная прокуратура ярославского гарнизона",
+          "kind": "office_government",
+          "group": "office",
+          "address": null,
+          "edge_count": 80,
+          "score": 80.0
+        },
+        {
+          "id": "s_n5865358777",
+          "name": "ЯрСпас",
+          "kind": "office_nonprofit",
+          "group": "office",
+          "address": "улица Красный Съезд, 10Г",
+          "edge_count": 80,
+          "score": 80.0
+        },
+        {
+          "id": "s_w47109438",
+          "name": "Ярославская фабрика валяной обуви",
+          "kind": "industrial_area",
+          "group": "industry",
+          "address": null,
+          "edge_count": 74,
+          "score": 74.0
+        },
+        {
+          "id": "s_r1413365",
+          "name": "Правительство Ярославской области",
+          "kind": "office_government",
+          "group": "office",
+          "address": "Советская площадь, 3",
+          "edge_count": 64,
+          "score": 64.0
+        },
+        {
+          "id": "s_w140037265",
+          "name": "Светлана",
+          "kind": "shop_goods",
+          "group": "retail",
+          "address": "Большая Фёдоровская улица, 26",
+          "edge_count": 56,
+          "score": 56.0
+        },
+        {
+          "id": "s_n11083552276",
+          "name": "Ozon",
+          "kind": "shop_goods",
+          "group": "retail",
+          "address": null,
+          "edge_count": 55,
+          "score": 55.0
+        },
+        {
+          "id": "s_n14133495902",
+          "name": "Плюшки-ватрушки",
+          "kind": "shop_food",
+          "group": "retail",
+          "address": null,
+          "edge_count": 55,
+          "score": 55.0
+        },
+        {
+          "id": "s_n14133539802",
+          "name": "Табак",
+          "kind": "shop_goods",
+          "group": "retail",
+          "address": null,
+          "edge_count": 55,
+          "score": 55.0
+        },
+        {
+          "id": "s_n14173514098",
+          "name": "Вейп-Шоп",
+          "kind": "shop_goods",
+          "group": "retail",
+          "address": null,
+          "edge_count": 55,
+          "score": 55.0
+        }
+      ]
     },
     "goods": {
-      "node_count": 1084,
-      "edge_count": 4738,
-      "avg_degree": 8.74,
-      "low_data": false
+      "node_count": 1105,
+      "edge_count": 4899,
+      "avg_degree": 8.87,
+      "low_data": false,
+      "top_places": [
+        {
+          "id": "s_w246311510",
+          "name": "Аура",
+          "kind": "supermarket",
+          "group": "retail",
+          "address": "улица Победы, 41",
+          "edge_count": 30,
+          "score": 3734.74
+        },
+        {
+          "id": "s_w46777438",
+          "name": "Флагман",
+          "kind": "supermarket",
+          "group": "retail",
+          "address": "Республиканская улица, 7",
+          "edge_count": 47,
+          "score": 2511.04
+        },
+        {
+          "id": "s_w96782633",
+          "name": "Дом моды",
+          "kind": "supermarket",
+          "group": "retail",
+          "address": "улица Победы, 6",
+          "edge_count": 10,
+          "score": 1837.68
+        },
+        {
+          "id": "s_w76701669",
+          "name": "Ярославль",
+          "kind": "supermarket",
+          "group": "retail",
+          "address": "улица Свободы, 63",
+          "edge_count": 9,
+          "score": 1648.47
+        },
+        {
+          "id": "s_w1026347808",
+          "name": "МебельМаркт",
+          "kind": "shop_goods",
+          "group": "retail",
+          "address": "Малая Пролетарская улица, 58",
+          "edge_count": 7,
+          "score": 1547.46
+        },
+        {
+          "id": "s_w52560812",
+          "name": "Бутусовский",
+          "kind": "supermarket",
+          "group": "retail",
+          "address": "улица Победы, 38/27",
+          "edge_count": 16,
+          "score": 1459.2
+        },
+        {
+          "id": "s_w162947924",
+          "name": "Гигант",
+          "kind": "supermarket",
+          "group": "retail",
+          "address": "проспект Октября, 46",
+          "edge_count": 2,
+          "score": 970.3
+        },
+        {
+          "id": "s_n12032834219",
+          "name": "Дикси",
+          "kind": "supermarket",
+          "group": "retail",
+          "address": null,
+          "edge_count": 2,
+          "score": 887.67
+        },
+        {
+          "id": "s_w202315070",
+          "name": "Уча",
+          "kind": "food_service",
+          "group": "services",
+          "address": "2-я Мельничная улица, 3А",
+          "edge_count": 34,
+          "score": 875.89
+        },
+        {
+          "id": "s_n1377901833",
+          "name": "Лотос",
+          "kind": "supermarket",
+          "group": "retail",
+          "address": null,
+          "edge_count": 2,
+          "score": 667.44
+        },
+        {
+          "id": "s_w241706413",
+          "name": "Дом моды",
+          "kind": "supermarket",
+          "group": "retail",
+          "address": null,
+          "edge_count": 7,
+          "score": 666.85
+        },
+        {
+          "id": "s_w391047997",
+          "name": "Авторитет",
+          "kind": "shop_goods",
+          "group": "retail",
+          "address": "Малая Пролетарская улица, 14",
+          "edge_count": 47,
+          "score": 631.83
+        },
+        {
+          "id": "s_n617522699",
+          "name": "Магнит",
+          "kind": "supermarket",
+          "group": "retail",
+          "address": null,
+          "edge_count": 7,
+          "score": 540.8
+        },
+        {
+          "id": "s_n11071072729",
+          "name": "Пятёрочка",
+          "kind": "supermarket",
+          "group": "retail",
+          "address": "улица Богдановича, 6А",
+          "edge_count": 5,
+          "score": 534.12
+        },
+        {
+          "id": "s_n13522187531",
+          "name": "Пятёрочка",
+          "kind": "supermarket",
+          "group": "retail",
+          "address": "улица Победы, 22",
+          "edge_count": 4,
+          "score": 475.12
+        }
+      ]
     },
     "labor": {
-      "node_count": 487,
-      "edge_count": 1769,
-      "avg_degree": 7.26,
-      "low_data": false
+      "node_count": 489,
+      "edge_count": 1983,
+      "avg_degree": 8.11,
+      "low_data": false,
+      "top_places": [
+        {
+          "id": "s_w151365638",
+          "name": "УФСБ",
+          "kind": "office_government",
+          "group": "office",
+          "address": null,
+          "edge_count": 105,
+          "score": 105.0
+        },
+        {
+          "id": "s_n4220117087",
+          "name": "Согаз",
+          "kind": "office_company",
+          "group": "office",
+          "address": null,
+          "edge_count": 83,
+          "score": 83.0
+        },
+        {
+          "id": "s_n1038004955",
+          "name": null,
+          "kind": "industrial_facility",
+          "group": "industry",
+          "address": "Волжская набережная, 59",
+          "edge_count": 82,
+          "score": 82.0
+        },
+        {
+          "id": "s_n2630169859",
+          "name": "Департамент здравоохранения и фармации ЯО. Информационно-аналитический отдел",
+          "kind": "office_government",
+          "group": "office",
+          "address": "Советская улица, 11/9",
+          "edge_count": 80,
+          "score": 80.0
+        },
+        {
+          "id": "s_n4299719290",
+          "name": "ЯрГУ им. П.Г. Демидова",
+          "kind": "office_government",
+          "group": "office",
+          "address": null,
+          "edge_count": 80,
+          "score": 80.0
+        },
+        {
+          "id": "s_n569199453",
+          "name": "Военная прокуратура ярославского гарнизона",
+          "kind": "office_government",
+          "group": "office",
+          "address": null,
+          "edge_count": 80,
+          "score": 80.0
+        },
+        {
+          "id": "s_n5865358777",
+          "name": "ЯрСпас",
+          "kind": "office_nonprofit",
+          "group": "office",
+          "address": "улица Красный Съезд, 10Г",
+          "edge_count": 80,
+          "score": 80.0
+        },
+        {
+          "id": "s_w47109438",
+          "name": "Ярославская фабрика валяной обуви",
+          "kind": "industrial_area",
+          "group": "industry",
+          "address": null,
+          "edge_count": 74,
+          "score": 74.0
+        },
+        {
+          "id": "s_r1413365",
+          "name": "Правительство Ярославской области",
+          "kind": "office_government",
+          "group": "office",
+          "address": "Советская площадь, 3",
+          "edge_count": 64,
+          "score": 64.0
+        },
+        {
+          "id": "s_w79799196",
+          "name": "ЗАО \"Хром\"",
+          "kind": "industrial_area",
+          "group": "industry",
+          "address": null,
+          "edge_count": 48,
+          "score": 48.0
+        },
+        {
+          "id": "s_n14135589701",
+          "name": "Министерство строительства и жилищно-коммунального хозяйства Ярославской области",
+          "kind": "office_government",
+          "group": "office",
+          "address": "улица Чайковского, 42",
+          "edge_count": 39,
+          "score": 39.0
+        },
+        {
+          "id": "s_n14132771501",
+          "name": "Адвокат Морозова А. Н.",
+          "kind": "office_professional",
+          "group": "office",
+          "address": "Малый Московский переулок, 1",
+          "edge_count": 36,
+          "score": 36.0
+        },
+        {
+          "id": "s_n14173514097",
+          "name": "Аист",
+          "kind": "office_other",
+          "group": "office",
+          "address": null,
+          "edge_count": 36,
+          "score": 36.0
+        },
+        {
+          "id": "s_n14364585202",
+          "name": "Домой 76",
+          "kind": "office_company",
+          "group": "office",
+          "address": null,
+          "edge_count": 36,
+          "score": 36.0
+        },
+        {
+          "id": "s_n3893758682",
+          "name": "Блэк",
+          "kind": "office_company",
+          "group": "office",
+          "address": null,
+          "edge_count": 36,
+          "score": 36.0
+        }
+      ]
     },
     "money": {
-      "node_count": 468,
-      "edge_count": 1417,
-      "avg_degree": 6.06,
-      "low_data": false
+      "node_count": 470,
+      "edge_count": 1347,
+      "avg_degree": 5.73,
+      "low_data": false,
+      "top_places": [
+        {
+          "id": "s_w89549901",
+          "name": "Сбербанк",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": "Советская улица, 34",
+          "edge_count": 146,
+          "score": 12370.27
+        },
+        {
+          "id": "s_w76185893",
+          "name": "Отделение Ярославль ГУ Банка России по ЦФО",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": "Комсомольская улица, 7",
+          "edge_count": 44,
+          "score": 3865.38
+        },
+        {
+          "id": "s_w96689541",
+          "name": "Авангард",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": "проспект Октября, 17Б",
+          "edge_count": 14,
+          "score": 807.24
+        },
+        {
+          "id": "s_n639541544",
+          "name": "Московский индустриальный банк",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": null,
+          "edge_count": 8,
+          "score": 565.01
+        },
+        {
+          "id": "s_n14191356796",
+          "name": "Форабанк",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": null,
+          "edge_count": 1,
+          "score": 564.44
+        },
+        {
+          "id": "s_n2655626466",
+          "name": "РайффайзенБанк",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": null,
+          "edge_count": 23,
+          "score": 564.23
+        },
+        {
+          "id": "s_n6966423060",
+          "name": "Уральский банк реконструкции и развития",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": null,
+          "edge_count": 5,
+          "score": 562.96
+        },
+        {
+          "id": "s_n12750716442",
+          "name": "Россельхозбанк",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": "улица Победы, 28А",
+          "edge_count": 22,
+          "score": 562.32
+        },
+        {
+          "id": "s_n5784918207",
+          "name": "Почта Банк",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": null,
+          "edge_count": 12,
+          "score": 561.8
+        },
+        {
+          "id": "s_n2126622514",
+          "name": "Промсвязьбанк",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": null,
+          "edge_count": 13,
+          "score": 560.91
+        },
+        {
+          "id": "s_n639519434",
+          "name": "Газпромбанк",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": null,
+          "edge_count": 19,
+          "score": 559.13
+        },
+        {
+          "id": "s_n1185580393",
+          "name": "Сбербанк",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": null,
+          "edge_count": 13,
+          "score": 558.78
+        },
+        {
+          "id": "s_n7402479976",
+          "name": "Модульбанк",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": null,
+          "edge_count": 9,
+          "score": 558.63
+        },
+        {
+          "id": "s_n14133489001",
+          "name": "Банк Хлынов",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": "Московский проспект, 10/15",
+          "edge_count": 39,
+          "score": 557.73
+        },
+        {
+          "id": "s_n4985430334",
+          "name": "Альфа-Банк",
+          "kind": "bank_branch",
+          "group": "finance",
+          "address": null,
+          "edge_count": 29,
+          "score": 556.51
+        }
+      ]
     }
   },
   "districts": [
@@ -31,28 +579,576 @@
       "id": "relation/1701436",
       "name": "городской округ Ярославль",
       "all": {
-        "node_count": 1273,
-        "edge_count": 7924,
-        "avg_degree": 12.45,
-        "low_data": false
+        "node_count": 1298,
+        "edge_count": 8229,
+        "avg_degree": 12.68,
+        "low_data": false,
+        "top_places": [
+          {
+            "id": "s_w89549901",
+            "name": "Сбербанк",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": "Советская улица, 34",
+            "edge_count": 146,
+            "score": 146.0
+          },
+          {
+            "id": "s_w151365638",
+            "name": "УФСБ",
+            "kind": "office_government",
+            "group": "office",
+            "address": null,
+            "edge_count": 105,
+            "score": 105.0
+          },
+          {
+            "id": "s_n4220117087",
+            "name": "Согаз",
+            "kind": "office_company",
+            "group": "office",
+            "address": null,
+            "edge_count": 83,
+            "score": 83.0
+          },
+          {
+            "id": "s_n1038004955",
+            "name": null,
+            "kind": "industrial_facility",
+            "group": "industry",
+            "address": "Волжская набережная, 59",
+            "edge_count": 82,
+            "score": 82.0
+          },
+          {
+            "id": "s_n2630169859",
+            "name": "Департамент здравоохранения и фармации ЯО. Информационно-аналитический отдел",
+            "kind": "office_government",
+            "group": "office",
+            "address": "Советская улица, 11/9",
+            "edge_count": 80,
+            "score": 80.0
+          },
+          {
+            "id": "s_n4299719290",
+            "name": "ЯрГУ им. П.Г. Демидова",
+            "kind": "office_government",
+            "group": "office",
+            "address": null,
+            "edge_count": 80,
+            "score": 80.0
+          },
+          {
+            "id": "s_n569199453",
+            "name": "Военная прокуратура ярославского гарнизона",
+            "kind": "office_government",
+            "group": "office",
+            "address": null,
+            "edge_count": 80,
+            "score": 80.0
+          },
+          {
+            "id": "s_n5865358777",
+            "name": "ЯрСпас",
+            "kind": "office_nonprofit",
+            "group": "office",
+            "address": "улица Красный Съезд, 10Г",
+            "edge_count": 80,
+            "score": 80.0
+          },
+          {
+            "id": "s_w47109438",
+            "name": "Ярославская фабрика валяной обуви",
+            "kind": "industrial_area",
+            "group": "industry",
+            "address": null,
+            "edge_count": 74,
+            "score": 74.0
+          },
+          {
+            "id": "s_r1413365",
+            "name": "Правительство Ярославской области",
+            "kind": "office_government",
+            "group": "office",
+            "address": "Советская площадь, 3",
+            "edge_count": 64,
+            "score": 64.0
+          },
+          {
+            "id": "s_w140037265",
+            "name": "Светлана",
+            "kind": "shop_goods",
+            "group": "retail",
+            "address": "Большая Фёдоровская улица, 26",
+            "edge_count": 56,
+            "score": 56.0
+          },
+          {
+            "id": "s_n11083552276",
+            "name": "Ozon",
+            "kind": "shop_goods",
+            "group": "retail",
+            "address": null,
+            "edge_count": 55,
+            "score": 55.0
+          },
+          {
+            "id": "s_n14133495902",
+            "name": "Плюшки-ватрушки",
+            "kind": "shop_food",
+            "group": "retail",
+            "address": null,
+            "edge_count": 55,
+            "score": 55.0
+          },
+          {
+            "id": "s_n14133539802",
+            "name": "Табак",
+            "kind": "shop_goods",
+            "group": "retail",
+            "address": null,
+            "edge_count": 55,
+            "score": 55.0
+          },
+          {
+            "id": "s_n14173514098",
+            "name": "Вейп-Шоп",
+            "kind": "shop_goods",
+            "group": "retail",
+            "address": null,
+            "edge_count": 55,
+            "score": 55.0
+          }
+        ]
       },
       "goods": {
-        "node_count": 1084,
-        "edge_count": 4738,
-        "avg_degree": 8.74,
-        "low_data": false
+        "node_count": 1105,
+        "edge_count": 4899,
+        "avg_degree": 8.87,
+        "low_data": false,
+        "top_places": [
+          {
+            "id": "s_w246311510",
+            "name": "Аура",
+            "kind": "supermarket",
+            "group": "retail",
+            "address": "улица Победы, 41",
+            "edge_count": 30,
+            "score": 3734.74
+          },
+          {
+            "id": "s_w46777438",
+            "name": "Флагман",
+            "kind": "supermarket",
+            "group": "retail",
+            "address": "Республиканская улица, 7",
+            "edge_count": 47,
+            "score": 2511.04
+          },
+          {
+            "id": "s_w96782633",
+            "name": "Дом моды",
+            "kind": "supermarket",
+            "group": "retail",
+            "address": "улица Победы, 6",
+            "edge_count": 10,
+            "score": 1837.68
+          },
+          {
+            "id": "s_w76701669",
+            "name": "Ярославль",
+            "kind": "supermarket",
+            "group": "retail",
+            "address": "улица Свободы, 63",
+            "edge_count": 9,
+            "score": 1648.47
+          },
+          {
+            "id": "s_w1026347808",
+            "name": "МебельМаркт",
+            "kind": "shop_goods",
+            "group": "retail",
+            "address": "Малая Пролетарская улица, 58",
+            "edge_count": 7,
+            "score": 1547.46
+          },
+          {
+            "id": "s_w52560812",
+            "name": "Бутусовский",
+            "kind": "supermarket",
+            "group": "retail",
+            "address": "улица Победы, 38/27",
+            "edge_count": 16,
+            "score": 1459.2
+          },
+          {
+            "id": "s_w162947924",
+            "name": "Гигант",
+            "kind": "supermarket",
+            "group": "retail",
+            "address": "проспект Октября, 46",
+            "edge_count": 2,
+            "score": 970.3
+          },
+          {
+            "id": "s_n12032834219",
+            "name": "Дикси",
+            "kind": "supermarket",
+            "group": "retail",
+            "address": null,
+            "edge_count": 2,
+            "score": 887.67
+          },
+          {
+            "id": "s_w202315070",
+            "name": "Уча",
+            "kind": "food_service",
+            "group": "services",
+            "address": "2-я Мельничная улица, 3А",
+            "edge_count": 34,
+            "score": 875.89
+          },
+          {
+            "id": "s_n1377901833",
+            "name": "Лотос",
+            "kind": "supermarket",
+            "group": "retail",
+            "address": null,
+            "edge_count": 2,
+            "score": 667.44
+          },
+          {
+            "id": "s_w241706413",
+            "name": "Дом моды",
+            "kind": "supermarket",
+            "group": "retail",
+            "address": null,
+            "edge_count": 7,
+            "score": 666.85
+          },
+          {
+            "id": "s_w391047997",
+            "name": "Авторитет",
+            "kind": "shop_goods",
+            "group": "retail",
+            "address": "Малая Пролетарская улица, 14",
+            "edge_count": 47,
+            "score": 631.83
+          },
+          {
+            "id": "s_n617522699",
+            "name": "Магнит",
+            "kind": "supermarket",
+            "group": "retail",
+            "address": null,
+            "edge_count": 7,
+            "score": 540.8
+          },
+          {
+            "id": "s_n11071072729",
+            "name": "Пятёрочка",
+            "kind": "supermarket",
+            "group": "retail",
+            "address": "улица Богдановича, 6А",
+            "edge_count": 5,
+            "score": 534.12
+          },
+          {
+            "id": "s_n13522187531",
+            "name": "Пятёрочка",
+            "kind": "supermarket",
+            "group": "retail",
+            "address": "улица Победы, 22",
+            "edge_count": 4,
+            "score": 475.12
+          }
+        ]
       },
       "labor": {
-        "node_count": 487,
-        "edge_count": 1769,
-        "avg_degree": 7.26,
-        "low_data": false
+        "node_count": 489,
+        "edge_count": 1983,
+        "avg_degree": 8.11,
+        "low_data": false,
+        "top_places": [
+          {
+            "id": "s_w151365638",
+            "name": "УФСБ",
+            "kind": "office_government",
+            "group": "office",
+            "address": null,
+            "edge_count": 105,
+            "score": 105.0
+          },
+          {
+            "id": "s_n4220117087",
+            "name": "Согаз",
+            "kind": "office_company",
+            "group": "office",
+            "address": null,
+            "edge_count": 83,
+            "score": 83.0
+          },
+          {
+            "id": "s_n1038004955",
+            "name": null,
+            "kind": "industrial_facility",
+            "group": "industry",
+            "address": "Волжская набережная, 59",
+            "edge_count": 82,
+            "score": 82.0
+          },
+          {
+            "id": "s_n2630169859",
+            "name": "Департамент здравоохранения и фармации ЯО. Информационно-аналитический отдел",
+            "kind": "office_government",
+            "group": "office",
+            "address": "Советская улица, 11/9",
+            "edge_count": 80,
+            "score": 80.0
+          },
+          {
+            "id": "s_n4299719290",
+            "name": "ЯрГУ им. П.Г. Демидова",
+            "kind": "office_government",
+            "group": "office",
+            "address": null,
+            "edge_count": 80,
+            "score": 80.0
+          },
+          {
+            "id": "s_n569199453",
+            "name": "Военная прокуратура ярославского гарнизона",
+            "kind": "office_government",
+            "group": "office",
+            "address": null,
+            "edge_count": 80,
+            "score": 80.0
+          },
+          {
+            "id": "s_n5865358777",
+            "name": "ЯрСпас",
+            "kind": "office_nonprofit",
+            "group": "office",
+            "address": "улица Красный Съезд, 10Г",
+            "edge_count": 80,
+            "score": 80.0
+          },
+          {
+            "id": "s_w47109438",
+            "name": "Ярославская фабрика валяной обуви",
+            "kind": "industrial_area",
+            "group": "industry",
+            "address": null,
+            "edge_count": 74,
+            "score": 74.0
+          },
+          {
+            "id": "s_r1413365",
+            "name": "Правительство Ярославской области",
+            "kind": "office_government",
+            "group": "office",
+            "address": "Советская площадь, 3",
+            "edge_count": 64,
+            "score": 64.0
+          },
+          {
+            "id": "s_w79799196",
+            "name": "ЗАО \"Хром\"",
+            "kind": "industrial_area",
+            "group": "industry",
+            "address": null,
+            "edge_count": 48,
+            "score": 48.0
+          },
+          {
+            "id": "s_n14135589701",
+            "name": "Министерство строительства и жилищно-коммунального хозяйства Ярославской области",
+            "kind": "office_government",
+            "group": "office",
+            "address": "улица Чайковского, 42",
+            "edge_count": 39,
+            "score": 39.0
+          },
+          {
+            "id": "s_n14132771501",
+            "name": "Адвокат Морозова А. Н.",
+            "kind": "office_professional",
+            "group": "office",
+            "address": "Малый Московский переулок, 1",
+            "edge_count": 36,
+            "score": 36.0
+          },
+          {
+            "id": "s_n14173514097",
+            "name": "Аист",
+            "kind": "office_other",
+            "group": "office",
+            "address": null,
+            "edge_count": 36,
+            "score": 36.0
+          },
+          {
+            "id": "s_n14364585202",
+            "name": "Домой 76",
+            "kind": "office_company",
+            "group": "office",
+            "address": null,
+            "edge_count": 36,
+            "score": 36.0
+          },
+          {
+            "id": "s_n3893758682",
+            "name": "Блэк",
+            "kind": "office_company",
+            "group": "office",
+            "address": null,
+            "edge_count": 36,
+            "score": 36.0
+          }
+        ]
       },
       "money": {
-        "node_count": 468,
-        "edge_count": 1417,
-        "avg_degree": 6.06,
-        "low_data": false
+        "node_count": 470,
+        "edge_count": 1347,
+        "avg_degree": 5.73,
+        "low_data": false,
+        "top_places": [
+          {
+            "id": "s_w89549901",
+            "name": "Сбербанк",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": "Советская улица, 34",
+            "edge_count": 146,
+            "score": 12370.27
+          },
+          {
+            "id": "s_w76185893",
+            "name": "Отделение Ярославль ГУ Банка России по ЦФО",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": "Комсомольская улица, 7",
+            "edge_count": 44,
+            "score": 3865.38
+          },
+          {
+            "id": "s_w96689541",
+            "name": "Авангард",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": "проспект Октября, 17Б",
+            "edge_count": 14,
+            "score": 807.24
+          },
+          {
+            "id": "s_n639541544",
+            "name": "Московский индустриальный банк",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": null,
+            "edge_count": 8,
+            "score": 565.01
+          },
+          {
+            "id": "s_n14191356796",
+            "name": "Форабанк",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": null,
+            "edge_count": 1,
+            "score": 564.44
+          },
+          {
+            "id": "s_n2655626466",
+            "name": "РайффайзенБанк",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": null,
+            "edge_count": 23,
+            "score": 564.23
+          },
+          {
+            "id": "s_n6966423060",
+            "name": "Уральский банк реконструкции и развития",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": null,
+            "edge_count": 5,
+            "score": 562.96
+          },
+          {
+            "id": "s_n12750716442",
+            "name": "Россельхозбанк",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": "улица Победы, 28А",
+            "edge_count": 22,
+            "score": 562.32
+          },
+          {
+            "id": "s_n5784918207",
+            "name": "Почта Банк",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": null,
+            "edge_count": 12,
+            "score": 561.8
+          },
+          {
+            "id": "s_n2126622514",
+            "name": "Промсвязьбанк",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": null,
+            "edge_count": 13,
+            "score": 560.91
+          },
+          {
+            "id": "s_n639519434",
+            "name": "Газпромбанк",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": null,
+            "edge_count": 19,
+            "score": 559.13
+          },
+          {
+            "id": "s_n1185580393",
+            "name": "Сбербанк",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": null,
+            "edge_count": 13,
+            "score": 558.78
+          },
+          {
+            "id": "s_n7402479976",
+            "name": "Модульбанк",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": null,
+            "edge_count": 9,
+            "score": 558.63
+          },
+          {
+            "id": "s_n14133489001",
+            "name": "Банк Хлынов",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": "Московский проспект, 10/15",
+            "edge_count": 39,
+            "score": 557.73
+          },
+          {
+            "id": "s_n4985430334",
+            "name": "Альфа-Банк",
+            "kind": "bank_branch",
+            "group": "finance",
+            "address": null,
+            "edge_count": 29,
+            "score": 556.51
+          }
+        ]
       }
     }
   ]
