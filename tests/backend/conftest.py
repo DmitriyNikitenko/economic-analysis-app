@@ -8,6 +8,24 @@ from backend.economy.db import connect, init_schema
 from backend.economy.repository import Repository
 
 
+def pytest_addoption(parser):
+    parser.addoption(
+        "--run-e2e",
+        action="store_true",
+        default=False,
+        help="Запустить медленные e2e-тесты на PBF-фикстуре.",
+    )
+
+
+def pytest_collection_modifyitems(config, items):
+    if config.getoption("--run-e2e"):
+        return
+    skip = pytest.mark.skip(reason="e2e-тест пропущен: запустите с --run-e2e")
+    for item in items:
+        if "e2e" in item.keywords:
+            item.add_marker(skip)
+
+
 @pytest.fixture
 def con():
     try:
