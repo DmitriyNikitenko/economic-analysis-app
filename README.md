@@ -187,3 +187,23 @@ python -m pytest
 ```bash
 python -m pytest tests/backend/test_graph.py
 ```
+
+## Деплой на GitHub Pages
+
+GitHub Pages хостит только статические файлы, поэтому бэкенд не работает на Pages как сервер. Workflow `.github/workflows/deploy-pages.yml` при push в `main`:
+
+1. собирает backend-образ и запускает пайплайн во временном контейнере;
+2. генерирует свежие данные в `frontend/public/data/`;
+3. собирает frontend с правильным `base` для project Pages (`/<repo>/`);
+4. публикует `frontend/dist` на GitHub Pages.
+
+Перед первым запуском включите Pages: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Проверить сборку под project Pages локально:
+
+```bash
+cd frontend
+VITE_BASE=/economic-analysis-app/ npm run build
+```
+
+Для пользовательского/организационного сайта (`<user>.github.io`) `base` равен `/`.

@@ -2,6 +2,7 @@ name: Backend Docker Compose
 
 on:
   push:
+    branches: [main]
     paths:
       - "backend/**"
       - "tests/backend/**"
