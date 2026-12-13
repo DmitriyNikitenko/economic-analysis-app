@@ -1,8 +1,8 @@
 #!/bin/sh
 set -e
 
-echo "== unit tests =="
-python -m pytest -q tests/backend
+echo "== tests and coverage =="
+python -m pytest -q --cov=backend --cov-branch --cov-report=term-missing tests/backend
 
 echo "== road graph from PBF fixture (offline) =="
 # bbox = config/region.yaml test_bbox [39.86, 57.61, 39.92, 57.64]

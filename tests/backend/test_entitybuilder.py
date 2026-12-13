@@ -311,11 +311,13 @@ def add_residence(con, osm_id=10, geometry=HOUSE_IN_DISTRICT, tags=None):
     classify(con, "way", osm_id, "money", "demand", "residence", "residence")
     classify(con, "way", osm_id, "labor", "supply", "residence", "residence")
 
+@pytest.mark.integration
 def test_fetch_rows_returns_group_key(con):
     add_settlement(con)
     rows = fetch_rows(con, "yaroslavl", DOMAINS)
     assert {r[8] for r in rows} == {"settlement"}
 
+@pytest.mark.integration
 def test_fetch_rows_returns_one_row_per_object_and_domain(con):
     add_settlement(con)
     rows = fetch_rows(con, "yaroslavl", DOMAINS)
@@ -323,6 +325,7 @@ def test_fetch_rows_returns_one_row_per_object_and_domain(con):
     assert sorted(r[5] for r in rows) == ["labor", "money"]
     assert {(r[0], r[1]) for r in rows} == {("node", 1)}
 
+@pytest.mark.integration
 def test_fetch_rows_skips_disabled_domains(con):
     add_settlement(con)
     classify(con, "node", 1, "goods", "supply", "settlement", "settlement")
@@ -330,11 +333,13 @@ def test_fetch_rows_skips_disabled_domains(con):
 
     assert "goods" not in {r[5] for r in rows}
 
+@pytest.mark.integration
 def test_fetch_rows_skips_unclassified_objects(con):
     add_object(con, "node", 9, {"building": "yes"}, POINT)  # без записей в osm_classification
 
     assert fetch_rows(con, "yaroslavl", DOMAINS) == []
 
+@pytest.mark.integration
 def test_fetch_rows_filters_by_region(con):
     add_settlement(con, osm_id=1, region="yaroslavl")
     add_settlement(con, osm_id=2, region="other")
@@ -342,6 +347,7 @@ def test_fetch_rows_filters_by_region(con):
 
     assert {r[1] for r in rows} == {1}
 
+@pytest.mark.integration
 def test_fetch_rows_uses_centroid_for_polygons(con):
     add_settlement(con, geometry={"type": "Polygon", "coordinates": [[[39.0, 57.0], [40.0, 57.0],
                                                                       [40.0, 58.0], [39.0, 58.0],
@@ -350,6 +356,7 @@ def test_fetch_rows_uses_centroid_for_polygons(con):
 
     assert (lon, lat) == pytest.approx((39.5, 57.5))
 
+@pytest.mark.integration
 def test_fetch_rows_gives_geometry_only_for_kinds_measured_by_area(con):
     add_settlement(con)
     add_residence(con)
@@ -364,6 +371,7 @@ def test_fetch_rows_gives_geometry_only_for_kinds_measured_by_area(con):
     assert json.loads(geometry_by_kind["residence"])["type"] == "Polygon"
     assert json.loads(geometry_by_kind["bank_branch"])["type"] == "Point"
 
+@pytest.mark.integration
 def test_fetch_rows_finds_district_of_point(con):
     Repository(con).save_districts([District("d1", "Первый", SQUARE_1)])
     add_settlement(con)
@@ -371,6 +379,7 @@ def test_fetch_rows_finds_district_of_point(con):
 
     assert {r[9] for r in rows} == {"d1"}
 
+@pytest.mark.integration
 def test_fetch_rows_gives_null_district_outside_all_districts(con):
     Repository(con).save_districts([District("d1", "Первый", SQUARE_1)])
     add_settlement(con, geometry=FAR_POINT)
@@ -378,6 +387,7 @@ def test_fetch_rows_gives_null_district_outside_all_districts(con):
 
     assert {r[9] for r in rows} == {None}
 
+@pytest.mark.integration
 def test_fetch_rows_works_without_districts(con):
     add_settlement(con)
     rows = fetch_rows(con, "yaroslavl", DOMAINS)
@@ -386,6 +396,7 @@ def test_fetch_rows_works_without_districts(con):
     assert {r[9] for r in rows} == {None}
 
 # вся цепочка: БД -> субъекты -> БД
+@pytest.mark.integration
 def test_full_chain_saves_subjects_with_capacities_and_district(con):
     repo = Repository(con)
     repo.save_districts([District("d1", "Первый", SQUARE_1)])
@@ -406,6 +417,7 @@ def test_full_chain_saves_subjects_with_capacities_and_district(con):
     # единственный банк: после балансировки его ёмкость равна ёмкости спроса (всех жителей)
     assert saved["s_n2"].capacities == [Capacity("money", "supply", pytest.approx(residents))]
 
+@pytest.mark.integration
 def test_overlapping_districts_do_not_break_saving(con):
     # точка (39.9, 57.6) лежит в обоих квадратах: без защиты от дублей запись упала бы на PRIMARY KEY
     repo = Repository(con)
@@ -417,6 +429,7 @@ def test_overlapping_districts_do_not_break_saving(con):
     assert subject.district_id == "d1"
     assert len(subject.capacities) == 2
 
+@pytest.mark.integration
 def test_rerun_gives_same_ids_and_replaces_data(con):
     repo = Repository(con)
     add_residence(con)

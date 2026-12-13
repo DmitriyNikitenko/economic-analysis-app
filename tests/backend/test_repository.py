@@ -1,14 +1,9 @@
 import duckdb
 import pytest
-from backend.economy.models import Capacity, District, Edge, Metric, Subject
+from backend.economy.models import Capacity, District, Metric
+from tests.backend.factories import make_edge, make_subject
 
-def make_subject(subject_id, *capacities, district_id="d1", name=None, group="finance"):
-    return Subject(
-        id=subject_id, name=name, kind="bank", group=group, lon=39.9, lat=57.6,
-        address=None, district_id=district_id, capacities=list(capacities))
-
-def make_edge(edge_id, domain="money", from_id="s1", to_id="s2", weight=0.5):
-    return Edge(edge_id, domain, from_id, to_id, distance_km=1.5, weight=weight)
+pytestmark = pytest.mark.integration
 
 # subjects и capacities
 def test_subjects_roundtrip(repo):

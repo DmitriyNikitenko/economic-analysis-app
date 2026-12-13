@@ -1,17 +1,16 @@
 import pytest
-from backend.economy.models import Capacity, Edge, Subject
+from backend.economy.models import Capacity
 from backend.metrics.calculator import ALL, compute_metrics
+from tests.backend.factories import make_edge, make_subject as make_raw_subject
 
 DOMAINS = ["money", "labor"]
 
 def make_subject(subject_id, district_id, *domains):
-    return Subject(
-        id=subject_id, name=None, kind="bank", group="finance", lon=39.9, lat=57.6, address=None,
+    return make_raw_subject(
+        subject_id,
+        *(Capacity(domain, "supply", 1.0) for domain in domains),
         district_id=district_id,
-        capacities=[Capacity(domain, "supply", 1.0) for domain in domains])
-
-def make_edge(edge_id, domain, from_id, to_id):
-    return Edge(edge_id, domain, from_id, to_id, distance_km=1.0, weight=0.5)
+    )
 
 def compute(subjects, edges, district_ids=("d1", "d2"), domains=DOMAINS, threshold=3):
     return compute_metrics(subjects, edges, list(district_ids), domains, threshold)
@@ -167,6 +166,7 @@ def test_input_is_not_modified(small_graph):
     assert edges == edges_before
 
 # связка с БД 
+@pytest.mark.integration
 def test_metrics_from_database_ignore_disabled_domains(repo):
     # субъект goods-домена и его ребро в БД есть, но домен отключён
     repo.save_subjects([
@@ -187,6 +187,7 @@ def test_metrics_from_database_ignore_disabled_domains(repo):
     assert (total.node_count, total.edge_count) == (2, 1)
     assert {r.domain for r in rows} == {"money", ALL}
 
+@pytest.mark.integration
 def test_metrics_roundtrip_through_database(repo, small_graph):
     rows = compute(*small_graph)
     repo.save_metrics(rows)
