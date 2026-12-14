@@ -283,15 +283,23 @@ def load_pbf(
 
     return raw_data, districts_data, stats
 
-def write_json(data, path):
-    path = Path(path)
-    if not path.is_absolute():
-        path = Path.cwd() / path
-    path.parent.mkdir(parents=True, exist_ok=True)
-    # без indent: файл получается в несколько раз меньше
-    path.write_text(json.dumps(data, ensure_ascii=False, default=str), encoding="utf-8")
-    return path
+def json_default(value):
+    if isinstance(value, Path):
+        return value.as_posix()
 
+    raise TypeError(
+        f"Object of type {type(value).__name__} "
+        "is not JSON serializable"
+    )
+
+def write_json(data, path):
+    path = Path(path).resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, default=json_default)
+
+    return path
 
 def main():
     cfg = get_config()
