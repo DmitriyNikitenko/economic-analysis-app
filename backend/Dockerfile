@@ -15,6 +15,8 @@ COPY requirements.txt requirements-dev.txt ./
 RUN pip install --no-cache-dir -r requirements-dev.txt \
     && python -c "import duckdb; duckdb.connect(':memory:').execute('INSTALL spatial')"
 
+COPY pytest.ini ./
+COPY .coveragerc ./
 COPY backend ./backend
 COPY tests ./tests
 COPY config ./config

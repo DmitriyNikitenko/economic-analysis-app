@@ -181,10 +181,26 @@ npm run dev      # запуск dev-сервера
 
 ## Тестирование
 
-Запуск всех юнит-тестов бэкенда из корня репозитория:
+Запуск всех тестов бэкенда из корня репозитория:
 
 ```bash
 python -m pytest
+```
+
+Тесты с реальной базой DuckDB помечены `integration`. Для них нужно расширение
+DuckDB `spatial`; если его нельзя установить, задайте
+`PYTEST_ALLOW_DUCKDB_SKIP=1`, чтобы явно пропустить такие тесты.
+
+```bash
+python -m pytest -m "not integration"   # только быстрые юнит-тесты
+python -m pytest -m integration         # только тесты с DuckDB
+```
+
+Медленный e2e-тест загрузчика на реальном PBF-фикстуре по умолчанию
+пропускается. Его запуск требует явного флага `--run-e2e`:
+
+```bash
+python -m pytest --run-e2e -m e2e
 ```
 
 Запуск тестов конкретного модуля (например, графа):
@@ -193,6 +209,15 @@ python -m pytest
 python -m pytest tests/backend/test_graph.py
 ```
 
+Покрытие считается через `pytest-cov` (зависимость в `requirements-dev.txt`):
+
+```bash
+python -m pytest --cov=backend --cov-branch \
+  --cov-report=term-missing \
+  --cov-report=html:htmlcov
+```
+
+HTML-отчёт открывается из `htmlcov/index.html`.
 ## Деплой на GitHub Pages
 
 GitHub Pages хостит только статические файлы, поэтому бэкенд не работает на Pages как сервер. Workflow `.github/workflows/deploy-pages.yml` при push в `main`:
