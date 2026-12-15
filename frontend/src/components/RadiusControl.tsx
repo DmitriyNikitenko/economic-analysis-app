@@ -12,7 +12,14 @@ export default function RadiusControl({
   domain: DomainConfig;
   onChange: (domain: Domain, radiusKm: number) => void;
 }) {
-  // Храним временное значение радиуса в текстовом поле, чтобы пользователь мог вводить число вручную
+  // Максимальный радиус, установленный backend
+  // Он не меняется при перемещении ползунка
+  const maxRadius = Math.max(
+    0,
+    domain.max_radius_km ?? domain.radius_km
+  );
+
+  // Храним временное значение текущего радиуса в текстовом поле, чтобы пользователь мог вводить число вручную
   const [draft, setDraft] = useState(String(domain.radius_km)); 
 
   // Если радиус изменился ползунком или внешней настройкой, обновляем текстовое поле
@@ -20,7 +27,8 @@ export default function RadiusControl({
     setDraft(String(domain.radius_km));
   }, [domain.radius_km]);
 
-  // Проверяем введённое значение, нормализуем его и вызываем onChange, если оно корректно
+  // Проверяем введённое значение, нормализуем его и вызываем onChange, если оно корректно.
+  // Ограничиваем его диапазоном от 0 до maxRadius
   function commitDraft() {
     const normalized = draft.trim().replace(",", ".");
     const parsed = Number(normalized);
@@ -30,8 +38,10 @@ export default function RadiusControl({
       return;
     }
 
-    // Ограничиваем значение диапазоном ползунка (0-250 км) и округляем к шагу 0.5 км.
-    const radius = Math.round(Math.min(250, Math.max(0, parsed)) * 2) / 2;
+    // Округляем до шага 0.5 км и ограничиваем максимумом домена.
+    const rounded = Math.round(parsed * 2) / 2;
+    const radius = Math.min(maxRadius, Math.max(0, rounded));
+
     setDraft(String(radius));
     onChange(domain.id, radius);
   }
@@ -56,6 +66,7 @@ export default function RadiusControl({
                 commitDraft();
                 event.currentTarget.blur();
               }
+
               if (event.key === "Escape") {
                 setDraft(String(domain.radius_km));
                 event.currentTarget.blur();
@@ -70,12 +81,13 @@ export default function RadiusControl({
       </div>
 
       {/* Текстовое поле и ползунок синхронизированы: изменение одного обновляет другое. */}
+      {/* Ползунок использует индивидуальный максимум домена. */}
       <input
         type="range"
         min={0}
-        max={250}
+        max={maxRadius}
         step={0.5}
-        value={domain.radius_km}
+        value={Math.min(domain.radius_km, maxRadius)}
         onChange={(event) => {
           const radius = Number(event.target.value);
           setDraft(String(radius));
@@ -85,9 +97,10 @@ export default function RadiusControl({
         className="w-full cursor-pointer accent-sky-700"
       />
 
+      {/* Показываем фактический диапазон ползунка. */}
       <div className="mt-1 flex justify-between text-xs text-slate-500">
         <span>0 км</span>
-        <span>250 км</span>
+        <span>{maxRadius} км</span>
       </div>
     </div>
   );

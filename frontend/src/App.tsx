@@ -122,18 +122,41 @@ export default function App() {
     setVisibleLayers((current) => ({ ...current, [layerId]: enabled }));
   }
 
-  // Изменение радиуса
-  function updateRadius(domainId: Domain, radiusKm: number) {
-    if (!Number.isFinite(radiusKm) || radiusKm < 0) return;
 
-    // Меняем только клиентский фильтр существующих рёбер, не пересчитывая модель
+  // Изменение текущего радиуса экономического домена.
+  function updateRadius(domainId: Domain, radiusKm: number) {
+
+    // Проверяем, что передано корректное числовое значение.
+    if (!Number.isFinite(radiusKm)) return;
+
     setConfig((current) => ({
       ...current,
-      domains: current.domains.map((domain) =>
-        domain.id === domainId ? { ...domain, radius_km: radiusKm } : domain,
-      ),
+
+      domains: current.domains.map((domain) => {
+
+        // Для каждого домена получаем максимальный радиус,
+        // который backend передал в layers.config.json
+        const maxRadius = domain.max_radius_km;
+
+        // Ограничиваем значение диапазоном от 0 до max_radius_km
+        // Также округляем его до шага 0.5 км
+        const normalizedRadius = Math.min(
+          maxRadius,
+          Math.max(0, Math.round(radiusKm * 2) / 2)
+        );
+
+        // Изменяем только выбранный домен
+        // Остальные настройки, включая max_radius_km, сохраняются
+        return domain.id === domainId
+          ? {
+            ...domain,
+            radius_km: normalizedRadius,
+          }
+          : domain;
+      }),
     }));
   }
+
 
   /* Проверки перед отображением интерфейса: 
       если данные ещё загружаются, показываем сообщение о загрузке; 
