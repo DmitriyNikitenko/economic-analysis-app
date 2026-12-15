@@ -7,25 +7,24 @@ type DomainConfig = LayerConfig["domains"][number];
 // Ползунок и текстовое поле синхронизированы
 export default function RadiusControl({
   domain,
+  radius,
   onChange,
 }: {
   domain: DomainConfig;
+  radius: number;
   onChange: (domain: Domain, radiusKm: number) => void;
 }) {
   // Максимальный радиус, установленный backend
   // Он не меняется при перемещении ползунка
-  const maxRadius = Math.max(
-    0,
-    domain.max_radius_km ?? domain.radius_km
-  );
+  const maxRadius = domain.radius_km;
 
   // Храним временное значение текущего радиуса в текстовом поле, чтобы пользователь мог вводить число вручную
-  const [draft, setDraft] = useState(String(domain.radius_km)); 
+  const [draft, setDraft] = useState(String(radius)); 
 
   // Если радиус изменился ползунком или внешней настройкой, обновляем текстовое поле
   useEffect(() => {
-    setDraft(String(domain.radius_km));
-  }, [domain.radius_km]);
+    setDraft(String(radius));
+  }, [radius]);
 
   // Проверяем введённое значение, нормализуем его и вызываем onChange, если оно корректно.
   // Ограничиваем его диапазоном от 0 до maxRadius
@@ -34,16 +33,16 @@ export default function RadiusControl({
     const parsed = Number(normalized);
 
     if (!normalized || !Number.isFinite(parsed)) {
-      setDraft(String(domain.radius_km));
+      setDraft(String(radius));
       return;
     }
 
-    // Округляем до шага 0.5 км и ограничиваем максимумом домена.
+    // Округляем до шага 0.5 км и ограничиваем максимумом домена
     const rounded = Math.round(parsed * 2) / 2;
-    const radius = Math.min(maxRadius, Math.max(0, rounded));
+    const value = Math.min(maxRadius, Math.max(0, rounded));
 
-    setDraft(String(radius));
-    onChange(domain.id, radius);
+    setDraft(String(value));
+    onChange(domain.id, value);
   }
 
   return (
@@ -68,7 +67,7 @@ export default function RadiusControl({
               }
 
               if (event.key === "Escape") {
-                setDraft(String(domain.radius_km));
+                setDraft(String(radius));
                 event.currentTarget.blur();
               }
             }}
@@ -87,11 +86,12 @@ export default function RadiusControl({
         min={0}
         max={maxRadius}
         step={0.5}
-        value={Math.min(domain.radius_km, maxRadius)}
+        value={radius}
         onChange={(event) => {
-          const radius = Number(event.target.value);
-          setDraft(String(radius));
-          onChange(domain.id, radius);
+          const value = Number(event.target.value);
+
+          setDraft(String(value));
+          onChange(domain.id, value);
         }}
         aria-label={`Ползунок радиуса: ${domain.label}`}
         className="w-full cursor-pointer accent-sky-700"

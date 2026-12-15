@@ -84,7 +84,7 @@ export type DistrictsData = FeatureCollection<Polygon | MultiPolygon, DistrictPr
 /* Конфигурация слоёв карты и доменов */
 export type LayerConfig = {
   layers: { id: LayerId; label: string; enabled: boolean }[];
-  domains: { id: Domain; label: string; enabled: boolean; radius_km: number, max_radius_km: number }[];
+  domains: { id: Domain; label: string; enabled: boolean; radius_km: number}[];
   show_all_domains_option: boolean;
 };
 
@@ -101,9 +101,9 @@ export const DEFAULT_CONFIG: LayerConfig = {
     },
   ],
   domains: [
-    { id: "money", label: "Рынок денег", enabled: true, radius_km: 12, max_radius_km: 12 },
-    { id: "labor", label: "Рынок труда", enabled: true, radius_km: 15, max_radius_km: 15 },
-    { id: "goods", label: "Рынок товаров и услуг", enabled: true, radius_km: 5, max_radius_km: 5 },
+    { id: "money", label: "Рынок денег", enabled: true, radius_km: 12},
+    { id: "labor", label: "Рынок труда", enabled: true, radius_km: 15},
+    { id: "goods", label: "Рынок товаров и услуг", enabled: true, radius_km: 5},
   ],
   show_all_domains_option: true,
 };

@@ -26,22 +26,19 @@
       "id": "money",
       "label": "Рынок денег",
       "enabled": true,
-      "radius_km": 12,
-      "max_radius_km": 12
+      "radius_km": 12
     },
     {
       "id": "labor",
       "label": "Рынок труда",
       "enabled": true,
-      "radius_km": 15,
-      "max_radius_km": 15
+      "radius_km": 15
     },
     {
       "id": "goods",
       "label": "Рынок товаров и услуг",
       "enabled": true,
-      "radius_km": 5,
-      "max_radius_km": 5
+      "radius_km": 5
     }
   ],
   "show_all_domains_option": true
