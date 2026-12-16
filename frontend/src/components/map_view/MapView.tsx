@@ -529,19 +529,16 @@ export default function MapView({
 
         // Перебираем его связи
         for (const tuple of rows) {
-          const [toId, distanceKm] = tuple;
+          // Получаем ID конечного объекта.
+          const [toId] = tuple;
 
           // Конечный объект тоже должен существовать
           if (!economicSubjectIds.has(toId)) {
             continue;
           }
 
-          // Применяем ограничение по радиусу
-          if (distanceKm > radius) {
-            continue;
-          }
-
-          // Создаём геометрию линии по координатам объектов
+          // Создаём геометрию линии по координатам объектов 
+          // и получаем фактическое расстояние между ними
           const edge = makeRenderableEdge(
             domain,
             fromId,
@@ -549,10 +546,18 @@ export default function MapView({
             coordinatesById
           );
 
-          // Если координаты найдены, добавляем ребро
-          if (edge) {
-            result.push(edge);
+          // Проверяем существование линии, корректность геометрии и допустимый радиус
+          if (!edge) {
+            continue;
           }
+
+          // Проверяем фактическое расстояние в километрах
+          if (edge.distance_km > radius) {
+            continue;
+          }
+
+          // Добавляем только подходящие связи
+          result.push(edge);
         }
       }
     }
