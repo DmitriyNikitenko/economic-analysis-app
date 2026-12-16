@@ -9,7 +9,6 @@ region:
   # Тестовый прямоугольник [min_lon, min_lat, max_lon, max_lat] — только заданный участок
   # test_bbox: null
   test_bbox: [39.86, 57.61, 39.92, 57.64]
-  # test_bbox: [39.40, 57.40, 40.40, 57.90]
 
 paths:
   db: data/region.duckdb
@@ -19,20 +18,20 @@ paths:
   rules: backend/classification/rules.yaml
   frontend_data: frontend/public/data
 
-low_data_threshold: 5 # если меньше 5 узлов в районе, метрика помечается ненадёжной
-top_places_limit: 15
+low_data_threshold: 5  # если меньше 5 узлов в районе, метрика помечается ненадёжной
+top_places_limit: 15   # максимум точек в рейтинге top_places для региона и каждого района
 
 graph:
-  model: equilibrium   # huff | equilibrium
-  max_price: 2.0
-  transport_price: 1.0
+  model: equilibrium   # модель расчёта весов связей: huff | equilibrium
+  max_price: 2.0       # порог отсечения спроса (для модели equilibrium)
+  transport_price: 1.0 # коэффициент транспортных издержек на расстояние (для модели equilibrium)
 
 domains:
   money:
     label: "Деньги"
-    enabled: true
-    radius_km: 12 # R: ребро строится, только если расстояние не больше R
-    beta: 2.0 # показатель затухания расстояния в весе для Хаффа
+    enabled: true      # false — исключить домен из расчёта и экспорта
+    radius_km: 12      # R: ребро строится, только если расстояние не больше R
+    beta: 2.0          # показатель затухания расстояния в весе (для модели huff)
   labor:
     label: "Труд"
     enabled: true
@@ -44,10 +43,18 @@ domains:
     radius_km: 5
     beta: 2.0
 
-# Слои карты (уходят во frontend/public/data/layers.config.json)
-layers:
-  - {id: objects, label: "Объекты", enabled: true}
-  - {id: roles, label: "Спрос и предложение", enabled: true}
-  - {id: edges, label: "Связи", enabled: false}
+# Параметры тепловой карты баланса спроса и предложения (выгружается в heatmap.json)
+heatmap:
+  cell_size_m: 100     # базовый шаг ячейки сетки в метрах
+  max_grid_dim: 150    # потолок по числу строк/столбцов (укрупняет шаг на больших регионах)
+  sigma_ratio: 0.15    # радиус гауссова сглаживания как доля от domain.radius_km
+  min_intensity: 0.02  # порог отсечения почти пустых ячеек (доля от 95-го перцентиля активности)
 
-show_all_domains_option: true
+# Слои карты (уходят в layers.config.json; enabled — включён ли слой по умолчанию на фронтенде)
+layers:
+- {id: objects, label: "Объекты", enabled: true}
+- {id: roles, label: "Спрос и предложение", enabled: true}
+- {id: edges, label: "Связи", enabled: false}
+- {id: heatmap, label: "Тепловая карта", enabled: false}
+
+show_all_domains_option: true  # показывать ли опцию «Все домены» в переключателе на фронтенде
