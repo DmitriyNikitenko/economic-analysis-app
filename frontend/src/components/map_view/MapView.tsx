@@ -546,7 +546,7 @@ export default function MapView({
             coordinatesById
           );
 
-          // Проверяем существование линии, корректность геометрии и допустимый радиус
+          // Проверяем корректность геометрии
           if (!edge) {
             continue;
           }
