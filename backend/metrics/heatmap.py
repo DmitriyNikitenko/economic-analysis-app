@@ -96,13 +96,15 @@ def _domain_cells(
     demand = _smooth(demand.reshape(rows, cols), sigma_cells)
     supply = _smooth(supply.reshape(rows, cols), sigma_cells)
 
-    # 3. нормировка
+	 # 3. Нормировка
+    demand = demand / (demand.sum() + EPS)
     supply = supply / (supply.sum() + EPS)
 
-    # 4. баланс
+    # 4. Баланс
     balance = (supply - demand) / (supply + demand + EPS)
 
-    # 5. интенсивность
+    # 5. Интенсивность
+    raw = supply + demand
     nonzero = raw[raw > 0]
     if nonzero.size == 0:
         return []
