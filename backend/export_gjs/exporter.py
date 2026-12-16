@@ -4,8 +4,9 @@ from pathlib import Path
 from backend.economy.models import Subject, Edge, District, Metric
 from backend.economy.repository import Repository
 from backend.metrics.calculator import compute_top_places
-from backend.export_gjs.validator import validate_export_data
+from backend.export_gjs.validator import validate_export_data, validate_heatmap
 from backend.config import Config
+from backend.metrics.heatmap import compute_heatmap
 
 
 def build_subjects_geojson(subjects: list[Subject]) -> dict:
@@ -174,6 +175,26 @@ def run_export(repo: Repository, output_dir: str | Path, enabled_domains: list[s
         limit=limit,
     )
 
+    # Формируем heatmap
+    domain_radii = (
+        {d.id: d.radius_km for d in cfg.domains.values()}
+        if cfg is not None
+        else None
+    )
+    hm_cfg = getattr(cfg, "heatmap", None) if cfg is not None else None
+
+    heatmap_data = compute_heatmap(
+        subjects=subjects,
+        domains=enabled_domains,
+        domain_radii_km=domain_radii,
+        cell_size_m=hm_cfg.cell_size_m if hm_cfg is not None else 100.0,
+        max_grid_dim=hm_cfg.max_grid_dim if hm_cfg is not None else 150,
+        sigma_ratio=hm_cfg.sigma_ratio if hm_cfg is not None else 0.15,
+        min_intensity=hm_cfg.min_intensity if hm_cfg is not None else 0.02,
+    )
+    validate_heatmap(heatmap_data, enabled_domains)
+
+
     # Формируем и пишем файлы по очереди, не держа все словари в памяти одновременно
     _write_json(out_path / "subjects.geojson", build_subjects_geojson(subjects))
     _write_json(out_path / "edges.json", build_edges_json(edges, subjects))
@@ -183,6 +204,7 @@ def run_export(repo: Repository, output_dir: str | Path, enabled_domains: list[s
         build_metrics_json(metrics, districts, top_places),
         compact=False,
     )
+    _write_json(out_path / "heatmap.json", heatmap_data)
 
     if cfg is not None:
         _write_json(
