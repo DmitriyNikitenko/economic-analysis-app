@@ -204,7 +204,7 @@ def test_missing_domain_is_rejected(tmp_path, config_data):
 
 
 def test_unknown_layer_is_rejected(tmp_path, config_data):
-    config_data["layers"].append({"id": "heatmap", "label": "Heatmap"})
+    config_data["layers"].append({"id": "unknown_layer", "label": "Unknown"})
 
     assert_config_error(tmp_path, config_data, "неизвестный слой")
 
