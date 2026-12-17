@@ -2,7 +2,7 @@ import math
 from typing import Sequence
 from backend.economy.models import Subject, Edge, District
 from shapely import contains_xy, prepare
-from shapely.geometry import shape, Point
+from shapely.geometry import shape
 
 
 def validate_export_data(
@@ -99,3 +99,45 @@ def validate_export_data(
             for sid, ok in zip(ids, inside):
                 if not ok:
                     raise ValueError(f"Entity '{sid}' is outside its district '{district_id}'")
+
+def _check(cond: bool, msg: str) -> None:
+    if not cond:
+        raise ValueError(f"Heatmap validation error: {msg}")
+
+def validate_heatmap(heatmap: dict, enabled_domains: list[str]) -> None:
+    required = {"bbox", "cell_size_m", "rows", "cols", "domains"}
+    _check(required <= heatmap.keys(), f"missing keys {sorted(required - heatmap.keys())}")
+
+    bbox, cell_size_m = heatmap["bbox"], heatmap["cell_size_m"]
+    rows, cols, domains = heatmap["rows"], heatmap["cols"], heatmap["domains"]
+
+    _check(math.isfinite(cell_size_m) and cell_size_m > 0, f"invalid cell_size_m={cell_size_m!r}")
+    _check(isinstance(rows, int) and isinstance(cols, int) and rows >= 0 and cols >= 0, "invalid grid size")
+
+    is_empty = rows == 0 and cols == 0
+    if is_empty:
+        _check(len(bbox) == 0, "empty grid must have empty bbox")
+    else:
+        _check(rows > 0 and cols > 0, f"inconsistent grid size {rows}x{cols}")
+        _check(
+            len(bbox) == 4
+            and all(math.isfinite(v) for v in bbox)
+            and -180 <= bbox[0] <= bbox[2] <= 180
+            and -90 <= bbox[1] <= bbox[3] <= 90,
+            f"invalid bbox={bbox!r}",
+        )
+
+    _check(set(domains) == set(enabled_domains), "domains mismatch")
+
+    for domain, cells in domains.items():
+        _check(not (is_empty and cells), f"empty grid cannot have cells in '{domain}'")
+        seen: set[tuple[int, int]] = set()
+        for row, col, balance, intensity in cells:
+            _check(
+                isinstance(row, int) and isinstance(col, int) and 0 <= row < rows and 0 <= col < cols,
+                f"invalid cell ({row}, {col}) in '{domain}'",
+            )
+            _check((row, col) not in seen, f"duplicate cell ({row}, {col}) in '{domain}'")
+            seen.add((row, col))
+            _check(math.isfinite(balance) and -1.0 <= balance <= 1.0, f"invalid balance={balance} in '{domain}'")
+            _check(math.isfinite(intensity) and 0.0 < intensity <= 1.0, f"invalid intensity={intensity} in '{domain}'")

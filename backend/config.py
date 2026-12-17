@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1] # корень репозитория
 CONFIG_PATH = ROOT / "config" / "region.yaml"
 
 DOMAINS = ("money", "labor", "goods")
-LAYERS = ("objects", "roles", "edges") 
+LAYERS = ("objects", "roles", "edges", "heatmap")
 GRAPH_MODELS = ("huff", "equilibrium")
 
 class ConfigError(ValueError):
@@ -29,6 +29,13 @@ class GraphConfig:
     model: str = "huff"
     max_price: float = 2.0
     transport_price: float = 1.0
+
+@dataclass(frozen=True)
+class HeatmapConfig:
+    cell_size_m: float = 100.0  # базовый шаг ячейки сетки, м
+    max_grid_dim: int = 150  # потолок по числу строк и столбцов: на большом регионе шаг укрупняется
+    sigma_ratio: float = 0.15  # радиус гауссова сглаживания как доля radius_km домена
+    min_intensity: float = 0.02  # ячейки с меньшей интенсивностью в heatmap.json не пишутся
 
 @dataclass(frozen=True)
 class LayerConfig:
@@ -59,6 +66,7 @@ class Config:
     show_all_domains_option: bool
     graph: GraphConfig = GraphConfig()
     top_places_limit: int = 15
+    heatmap: HeatmapConfig = HeatmapConfig()
 
     @property
     def enabled_domains(self) -> list[str]:
@@ -102,6 +110,24 @@ def _parse_graph(raw: dict | None) -> GraphConfig:
     if transport_price < 0:
         raise ConfigError(f"graph.transport_price должен быть >= 0, сейчас {transport_price}")
     return GraphConfig(model=model, max_price=max_price, transport_price=transport_price)
+
+def _parse_heatmap(raw: dict | None) -> HeatmapConfig:
+    if raw is None:
+        return HeatmapConfig()
+    defaults = HeatmapConfig()
+    cell_size_m = float(raw.get("cell_size_m", defaults.cell_size_m))
+    max_grid_dim = int(raw.get("max_grid_dim", defaults.max_grid_dim))
+    sigma_ratio = float(raw.get("sigma_ratio", defaults.sigma_ratio))
+    min_intensity = float(raw.get("min_intensity", defaults.min_intensity))
+    if cell_size_m <= 0:
+        raise ConfigError(f"heatmap.cell_size_m должен быть > 0, сейчас {cell_size_m}")
+    if max_grid_dim < 1:
+        raise ConfigError(f"heatmap.max_grid_dim должен быть >= 1, сейчас {max_grid_dim}")
+    if sigma_ratio <= 0:
+        raise ConfigError(f"heatmap.sigma_ratio должен быть > 0, сейчас {sigma_ratio}")
+    if not 0 <= min_intensity < 1:
+        raise ConfigError(f"heatmap.min_intensity должен быть в [0, 1), сейчас {min_intensity}")
+    return HeatmapConfig(cell_size_m, max_grid_dim, sigma_ratio, min_intensity)
 
 
 def load_config(path: str | Path = CONFIG_PATH) -> Config:
@@ -158,6 +184,7 @@ def load_config(path: str | Path = CONFIG_PATH) -> Config:
         show_all_domains_option=bool(data.get("show_all_domains_option", True)),
         graph=_parse_graph(data.get("graph")),
         top_places_limit=top_places_limit,
+        heatmap=_parse_heatmap(data.get("heatmap")),
     )
 
 

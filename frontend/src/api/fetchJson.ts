@@ -15,3 +15,24 @@ export async function fetchJson<T>(url: string): Promise<T> {
 
     return (await response.json()) as T;
 }
+
+// Необязательная загрузка JSON для тепловой карты.
+// Если файл отсутствует (404), возвращаем null,
+// не прерывая загрузку остальных данных.
+export async function fetchJsonOptional<T>(
+    url: string
+): Promise<T | null> {
+    const response = await fetch(url);
+
+    if (response.status === 404) {
+        return null;
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            `Ошибка загрузки ${url}: ${response.status} ${response.statusText}`
+        );
+    }
+
+    return (await response.json()) as T;
+}

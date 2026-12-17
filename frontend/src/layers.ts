@@ -11,7 +11,10 @@ import type {
 /* Основные типы экономической модели */
 export type Domain = "money" | "labor" | "goods";  /* Экономические домены: деньги, труд, товары и услуги */
 export type Role = "supply" | "demand";  /* Роль объекта: спрос или предложение */
-export type LayerId = "objects" | "roles" | "edges" | "district_degree";  /* Идентификаторы слоёв карты: объекты, роли, связи */
+
+/* Идентификаторы слоёв карты: объекты, роли, связи, степень окраски регионов, тепловая карта */
+export type LayerId = "objects" | "roles" | "edges" | "district_degree" | "heatmap"; 
+
 export type DomainSelection = Domain | "all";  /* Выбор домена для отображения: конкретный домен или все доступные */
 
 /* Типы объектов на карте */
@@ -99,6 +102,11 @@ export const DEFAULT_CONFIG: LayerConfig = {
       label: "Окраска районов по средней степени",
       enabled: true,
     },
+    {
+      id: "heatmap",
+      label: "Тепловая карта",
+      enabled: false,
+    }
   ],
   domains: [
     { id: "money", label: "Рынок денег", enabled: true, radius_km: 12},
@@ -165,6 +173,24 @@ export type MetricsData = {
   districts: DistrictMetrics[];
 };
 
+// Одна непустая ячейка тепловой карты:
+export type HeatmapCell = [
+  row: number,  // номер строки
+  col: number,  // номер столбца
+  balance: number,  // баланс спроса и предложения [-1, 1]
+  intensity: number  // интенсивность [0, 1]
+];
+
+// Данные тепловой карты из heatmap.json
+export type HeatmapData = {
+  bbox: [] | [number, number, number, number];
+  cell_size_m: number;
+  rows: number;
+  cols: number;
+  // "domains": {"money": [ HeatmapCell, HeaymapCell, ... ], "labor": [...], "goods": [...]} 
+  domains: Partial<Record<Domain, HeatmapCell[]>>;
+};
+
 // Функция читает настройки слоёв из конфигурации и создаёт объект, который показывает, какие слои включены
 export function getInitialVisibleLayers(config: LayerConfig): Record<LayerId, boolean> {
   const configured = Object.fromEntries(
@@ -176,6 +202,7 @@ export function getInitialVisibleLayers(config: LayerConfig): Record<LayerId, bo
     roles: configured.roles ?? true,
     edges: configured.edges ?? true,
     district_degree: configured.district_degree ?? true,
+    heatmap: configured.heatmap ?? true,
   };
 }
 
