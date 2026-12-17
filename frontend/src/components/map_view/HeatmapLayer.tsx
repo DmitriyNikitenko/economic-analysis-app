@@ -2,7 +2,7 @@
 
 // useMemo — React-хук, который позволяет запоминать результат вычислений,
 // чтобы не пересчитывать данные при каждом рендере компонента.
-import { Fragment, useMemo } from "react";
+import { useMemo } from "react";
 
 // Rectangle — компонент библиотеки react-leaflet,
 // который рисует прямоугольник на карте.
