@@ -1043,6 +1043,7 @@ export default function MapView({
         availableDomains={availableDomains}
         config={config}
         hasSelectedConnections={hasSelectedConnections}
+        heatmap={heatmap}
       />
 
       {/* Топ наиболее популярных объектов притяжения */}
