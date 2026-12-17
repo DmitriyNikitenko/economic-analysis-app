@@ -31,6 +31,7 @@ import {
   TileLayer,
   Tooltip,
   useMap,
+  Pane
 } from "react-leaflet";
 
 /*
@@ -905,12 +906,17 @@ export default function MapView({
         {/* Границы районов */}
         <GeoJSON data={districts} style={districtStyle} onEachFeature={bindDistrictLabel} />
 
-        {/* Отображение тепловой карты */}
-        <HeatmapLayer
-          heatmap={heatmap}
-          domain={selection}
-          visible={visibleLayers.heatmap}
-        />
+        {/* Отображение тепловой карты поверх других слоев (pane)*/}
+        <Pane
+          name="heatmapPane"
+          style={{ zIndex: 650 }}
+        >
+          <HeatmapLayer
+            heatmap={heatmap}
+            domain={selection}
+            visible={visibleLayers.heatmap}
+          />
+        </Pane>
 
         {/* Отображение экономических связей */}
         {/* Толщина линий зависит от веса ребра */}
