@@ -56,7 +56,10 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-
+  const [radiusValues, setRadiusValues] = useState<
+    Partial<Record<Domain, number>>
+  >({});
+  
   // useEffect для загрузки данных при монтировании компонента
   // Загружаем геоданные и конфиг параллельно при открытии страницы
   useEffect(() => {
@@ -85,6 +88,17 @@ export default function App() {
         const domains = getAvailableDomains(subjects, edges, loadedConfig);
         setData({ subjects, edges, districts, metrics, });
         setConfig(loadedConfig);
+
+        // Initial radius values for each domain to its configured maximum
+        setRadiusValues(
+          Object.fromEntries(
+            loadedConfig.domains.map((domain) => [
+              domain.id,
+              domain.radius_km,
+            ])
+          ) as Record<Domain, number>
+        );
+
         setVisibleLayers(getInitialVisibleLayers(loadedConfig));
         setSelection(
           loadedConfig.show_all_domains_option || domains.length === 0
@@ -120,6 +134,16 @@ export default function App() {
     (domain) => domain.enabled,
   );
 
+  // Создает копию конфигурации слоёв, где радиусы доменов заменены 
+  // на текущие значения из состояния radiusValues
+  const activeConfig = useMemo<LayerConfig>(() => ({
+    ...config,
+    domains: config.domains.map((domain) => ({
+      ...domain,
+      radius_km: radiusValues[domain.id] ?? domain.radius_km,
+    })),
+  }), [config, radiusValues]);
+
   // Функции изменения настроек
   //
   // Переключение слоев
@@ -127,18 +151,27 @@ export default function App() {
     setVisibleLayers((current) => ({ ...current, [layerId]: enabled }));
   }
 
-  // Изменение радиуса
+  // Изменение радиуса досягаемости для выбранного домена
   function updateRadius(domainId: Domain, radiusKm: number) {
-    if (!Number.isFinite(radiusKm) || radiusKm < 0) return;
+    // Находим домен в конфигурации по его идентификатору
+    const domain = config.domains.find(
+      (item) => item.id === domainId
+    );
 
-    // Меняем только клиентский фильтр существующих рёбер, не пересчитывая модель
-    setConfig((current) => ({
+    // Если домен не найден или радиус некорректен, выходим из функции
+    if (!domain || !Number.isFinite(radiusKm)) return;
+
+    // Нормализуем радиус: округляем до ближайшего 0.5 км и ограничиваем максимальным радиусом из конфигурации
+    const roundedRadius = Math.round(radiusKm * 2) / 2;
+    const normalizedRadius = Math.min(domain.radius_km, Math.max(0, roundedRadius));
+
+    // Обновляем состояние радиусов досягаемости для выбранного домена
+    setRadiusValues((current) => ({
       ...current,
-      domains: current.domains.map((domain) =>
-        domain.id === domainId ? { ...domain, radius_km: radiusKm } : domain,
-      ),
+      [domainId]: normalizedRadius,
     }));
   }
+
 
   /* Проверки перед отображением интерфейса: 
       если данные ещё загружаются, показываем сообщение о загрузке; 
@@ -229,7 +262,12 @@ export default function App() {
           {/* Настройки радиуса */}
           <div className="grid gap-3 md:grid-cols-3">
             {enabledDomains.map((domain) => (
-              <RadiusControl key={domain.id} domain={domain} onChange={updateRadius} />
+              <RadiusControl 
+                key={domain.id} 
+                domain={domain} 
+                radius={radiusValues[domain.id] ?? domain.radius_km}
+                onChange={updateRadius}
+                />
             ))}
           </div>
         </fieldset>
@@ -244,7 +282,7 @@ export default function App() {
           edges={data.edges}  /* Связи между объектами */
           districts={data.districts}  /* Границы районов */
           metrics={data.metrics}  /* Статистика по районам */
-          config={config}  /*Настройки доменов и радиусов */
+          config={activeConfig}  /*Настройки доменов и радиусов */
           visibleLayers={visibleLayers}  /* Какие слои отображать */
           selection={selection}  /* Выбранный домен */
           availableDomains={availableDomains}  /* Домены, для которых есть данные для отображения */
