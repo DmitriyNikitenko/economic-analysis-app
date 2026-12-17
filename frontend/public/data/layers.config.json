@@ -19,6 +19,11 @@
       "id": "district_degree",
       "label": "Окраска районов по средней степени",
       "enabled": true
+    },
+    {
+      "id": "heatmap",
+      "label": "Тепловая карта",
+      "enabled": false
     }
   ],
   "domains": [
