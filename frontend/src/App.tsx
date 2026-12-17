@@ -3,7 +3,7 @@
 // Импорт библиотек и компонентов 
 import { useEffect, useMemo, useState } from "react";
 import MapView from "./components/map_view/MapView";
-import { fetchJson } from "./api/fetchJson";
+import { fetchJson, fetchJsonOptional } from "./api/fetchJson";
 import RadiusControl from "./components/RadiusControl";
 import AnalyticsChart from "./components/AnalyticsChart";
 
@@ -23,6 +23,7 @@ import {
   type EdgesData,
   type DistrictsData,
   type MetricsData,
+  type HeatmapData,
 } from "./layers";
 
 // Типы данных приложения
@@ -31,6 +32,7 @@ type AppData = {
   edges: EdgesData;
   districts: DistrictsData;
   metrics: MetricsData;
+  heatmap: HeatmapData | null;   /* Тепловая карта может отсутствовать или сетка пустая*/
 };
 
 // Главный компонент приложения
@@ -44,6 +46,7 @@ export default function App() {
     состояние загрузки и ошибки (loading, error).
   */
 
+  // useState для хранения состояния приложения
   const [data, setData] = useState<AppData | null>(null);
   const [config, setConfig] = useState<LayerConfig>(DEFAULT_CONFIG);
   const [visibleLayers, setVisibleLayers] = useState<Record<LayerId, boolean>>(
@@ -53,10 +56,13 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Текущие радиусы, выбранные пользователем
+  // Максимальные радиусы хранятся в config
   const [radiusValues, setRadiusValues] = useState<
     Partial<Record<Domain, number>>
   >({});
 
+  // useEffect для загрузки данных при монтировании компонента
   // Загружаем геоданные и конфиг параллельно при открытии страницы
   useEffect(() => {
     let cancelled = false;
@@ -82,7 +88,7 @@ export default function App() {
         if (cancelled) return;
 
         const domains = getAvailableDomains(subjects, edges, loadedConfig);
-        setData({ subjects, edges, districts, metrics, });
+        setData({ subjects, edges, districts, metrics, heatmap: null });
         setConfig(loadedConfig);
 
         // Initial radius values for each domain to its configured maximum
