@@ -201,8 +201,8 @@ export function getInitialVisibleLayers(config: LayerConfig): Record<LayerId, bo
     objects: configured.objects ?? true,
     roles: configured.roles ?? true,
     edges: configured.edges ?? true,
-    heatmap: configured.heatmap ?? true,
     district_degree: configured.district_degree ?? true,
+    heatmap: configured.heatmap ?? true,
   };
 }
 
