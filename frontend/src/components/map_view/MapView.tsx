@@ -31,6 +31,7 @@ import {
   TileLayer,
   Tooltip,
   useMap,
+  Pane
 } from "react-leaflet";
 
 /*
@@ -48,6 +49,8 @@ import { SubjectShape } from "./SVGShapes";
 import { FitMapToRegion } from "./FitMapToRegion";
 import MapLegend from "./MapLegend";
 
+import HeatmapLayer from "./HeatmapLayer";
+
 import {
   DOMAIN_COLORS,
   matchesDomain,
@@ -58,6 +61,7 @@ import {
   type EdgesData,
   type LayerConfig,
   type LayerId,
+  type HeatmapData,
   type SubjectsData,
   type MetricsData,
   type MetricStats,
@@ -87,6 +91,7 @@ type Props = {
   edges: EdgesData;
   districts: DistrictsData;
   metrics: MetricsData;
+  heatmap: HeatmapData | null;
   config: LayerConfig;
   visibleLayers: Record<LayerId, boolean>;
   selection: DomainSelection;
@@ -138,6 +143,7 @@ export default function MapView({
   edges,
   districts,
   metrics,
+  heatmap,
   config,
   visibleLayers,
   selection,
@@ -900,6 +906,18 @@ export default function MapView({
         {/* Границы районов */}
         <GeoJSON data={districts} style={districtStyle} onEachFeature={bindDistrictLabel} />
 
+        {/* Отображение тепловой карты поверх других слоев (pane)*/}
+        <Pane
+          name="heatmapPane"
+          style={{ zIndex: 650 }}
+        >
+          <HeatmapLayer
+            heatmap={heatmap}
+            domain={selection}
+            visible={visibleLayers.heatmap}
+          />
+        </Pane>
+
         {/* Отображение экономических связей */}
         {/* Толщина линий зависит от веса ребра */}
         {/* Цвет линии зависит от домена связи */}
@@ -1031,6 +1049,7 @@ export default function MapView({
         availableDomains={availableDomains}
         config={config}
         hasSelectedConnections={hasSelectedConnections}
+        heatmap={heatmap}
       />
 
       {/* Топ наиболее популярных объектов притяжения */}

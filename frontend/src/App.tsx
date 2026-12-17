@@ -32,7 +32,7 @@ type AppData = {
   edges: EdgesData;
   districts: DistrictsData;
   metrics: MetricsData;
-  heatmap: HeatmapData | null;  /* Тепловая карта может отсутствовать или сетка пустая*/
+  heatmap: HeatmapData | null;   /* Тепловая карта может отсутствовать или сетка пустая*/
 };
 
 // Главный компонент приложения
@@ -56,10 +56,12 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Текущие радиусы, выбранные пользователем
+  // Максимальные радиусы хранятся в config
   const [radiusValues, setRadiusValues] = useState<
     Partial<Record<Domain, number>>
   >({});
-  
+
   // useEffect для загрузки данных при монтировании компонента
   // Загружаем геоданные и конфиг параллельно при открытии страницы
   useEffect(() => {
@@ -68,13 +70,23 @@ export default function App() {
     async function loadData() {
       try {
         // Promise.all() параллельно (одновременно) загружает все файлы
-        const [subjects, edges, districts, loadedConfig, metrics] = await Promise.all([
+        const [subjects, edges, districts, loadedConfig, metrics, loadedHeatmap] = await Promise.all([
           fetchJson<SubjectsData>("/data/subjects.geojson"),
           fetchJson<EdgesData>("/data/edges.json"),
           fetchJson<DistrictsData>("/data/districts.geojson"),
           fetchJson<LayerConfig>("/data/layers.config.json"),
           fetchJson<MetricsData>("/data/metrics.json"),
+          fetchJsonOptional<HeatmapData>("/data/heatmap.json"),  /* Тепловая карта может отсутствовать: null */
         ]);
+
+        // Проверяем, содержит ли тепловая карта корректную непустую сетку
+        const heatmap =
+          loadedHeatmap &&
+          loadedHeatmap.rows > 0 &&
+          loadedHeatmap.cols > 0 &&
+          loadedHeatmap.bbox.length === 4
+            ? loadedHeatmap
+            : null;
 
         /* Когда файлы загружены, приложение:
             1) Проверяет, какие экономические направления действительно представлены в данных
@@ -86,10 +98,10 @@ export default function App() {
         if (cancelled) return;
 
         const domains = getAvailableDomains(subjects, edges, loadedConfig);
-        setData({ subjects, edges, districts, metrics, });
+        setData({ subjects, edges, districts, metrics, heatmap });
         setConfig(loadedConfig);
 
-        // Initial radius values for each domain to its configured maximum
+        // Начальные значения радиусов каждого домена равны максимумам из конфигурации
         setRadiusValues(
           Object.fromEntries(
             loadedConfig.domains.map((domain) => [
@@ -282,6 +294,7 @@ export default function App() {
           edges={data.edges}  /* Связи между объектами */
           districts={data.districts}  /* Границы районов */
           metrics={data.metrics}  /* Статистика по районам */
+          heatmap={data.heatmap}  /* Тепловая карта (может быть null) */
           config={activeConfig}  /*Настройки доменов и радиусов */
           visibleLayers={visibleLayers}  /* Какие слои отображать */
           selection={selection}  /* Выбранный домен */

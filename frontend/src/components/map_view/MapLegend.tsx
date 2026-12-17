@@ -9,6 +9,7 @@
 import type {
     Domain,
     DomainSelection,
+    HeatmapData,
     LayerConfig,
     LayerId,
 } from "../../layers";
@@ -28,7 +29,60 @@ type Props = {
     availableDomains: Domain[];
     config: LayerConfig;
     hasSelectedConnections: boolean;
+    heatmap: HeatmapData | null;
 };
+
+
+// Проверяем корректность общей сетки тепловой карты
+function isValidHeatmapGrid(heatmap: HeatmapData | null): boolean {
+    if (
+        !heatmap ||
+        heatmap.rows <= 0 ||
+        heatmap.cols <= 0 ||
+        heatmap.bbox.length !== 4
+    ) {
+        return false;
+    }
+
+    const [minLon, minLat, maxLon, maxLat] = heatmap.bbox;
+
+    return (
+        [minLon, minLat, maxLon, maxLat].every(Number.isFinite) &&
+        maxLon > minLon &&
+        maxLat > minLat
+    );
+}
+
+// Проверяем, есть ли хотя бы одна корректная ячейка
+// для выбранного экономического домена
+function hasRenderableCells(
+    heatmap: HeatmapData | null,
+    selection: DomainSelection,
+): boolean {
+    if (
+        !isValidHeatmapGrid(heatmap) ||
+        selection === "all" ||
+        !heatmap
+    ) {
+        return false;
+    }
+
+    const cells = heatmap.domains[selection] ?? [];
+
+    return cells.some(([row, col, balance, intensity]) =>
+        Number.isInteger(row) &&
+        Number.isInteger(col) &&
+        row >= 0 &&
+        row < heatmap.rows &&
+        col >= 0 &&
+        col < heatmap.cols &&
+        Number.isFinite(balance) &&
+        Number.isFinite(intensity) &&
+        intensity > 0 &&
+        intensity <= 1
+    );
+}
+
 
 // Компонент легенды карты
 export default function MapLegend({
@@ -37,6 +91,7 @@ export default function MapLegend({
     availableDomains,
     config,
     hasSelectedConnections,
+    heatmap
 }: Props) {
     
     // Получаем название выбранного домена
@@ -46,6 +101,17 @@ export default function MapLegend({
             : config.domains.find(
                 (domain) => domain.id === selection,
             )?.label ?? selection;
+
+    // Нужно ли показывать цветовую шкалу тепловой карты?
+    const showHeatmapLegend =
+        visibleLayers.heatmap &&
+        hasRenderableCells(heatmap, selection);
+
+    // Нужно ли показывать подсказку о выборе домена?
+    const showHeatmapHint =
+        visibleLayers.heatmap &&
+        selection === "all" &&
+                isValidHeatmapGrid(heatmap);
 
     return (
         <>
@@ -145,6 +211,51 @@ export default function MapLegend({
                 )}
 
             </div>
+
+            {/* Подсказка, если выбран режим всех доменов */}
+            {showHeatmapHint && (
+                <div className="border-t border-slate-200 bg-white px-3 py-2 text-sm text-slate-500">
+                    Выберите конкретный домен, чтобы отобразить тепловую карту.
+                </div>
+            )}
+
+            {/* Легенда тепловой карты */}
+            {showHeatmapLegend && (
+                <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200 bg-white px-3 py-3">
+
+                    {/* Название легенды */}
+                    <div className="w-full">
+                        <p className="font-medium text-slate-700">
+                            Тепловая карта
+                        </p>
+
+                        <p className="text-xs text-slate-500">
+                            Домен: {selectedDomainLabel}
+                        </p>
+                    </div>
+
+                    {/* Цветовая шкала тепловой карты */}
+                    <div className="flex w-full max-w-md flex-col gap-1">
+
+                        {/* Подписи над градиентом */}
+                        <div className="flex justify-between text-xs text-slate-500">
+                            <span>Дефицит предложения</span>
+                            <span>Баланс</span>
+                            <span>Избыток предложения</span>
+                        </div>
+
+                        {/* Градиент */}
+                        <div
+                            className="h-4 w-full rounded border border-slate-300"
+                            style={{
+                                background:
+                                    "linear-gradient(to right, rgb(126, 34, 206), rgb(248, 250, 252), rgb(220, 38, 38))",
+                            }}
+                        />
+                    </div>
+
+                </div>
+            )}
 
             {/* Легенда раскраски районов по средней степени */}
             {visibleLayers.district_degree && (
