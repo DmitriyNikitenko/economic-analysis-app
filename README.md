@@ -70,8 +70,9 @@ economic-analysis-app/
 ├── requirements.txt
 └── requirements-dev.txt
 ```
-
 ## Установка
+
+Требования: **Git**, **Python** (проверено на `3.14`), **Node.js** (проверено на `26`).
 
 ### 1. Клонирование репозитория
 
@@ -82,20 +83,27 @@ cd economic-analysis-app
 
 ### 2. Backend (Python)
 
-```bash
-python -m venv .venv
-```
+Создайте виртуальное окружение, активируйте его и установите зависимости (если в Windows команда `python` не найдена, замените её на `py`):
 
-Активируйте виртуальное окружение и установите зависимости:
+```bat
+:: Windows (cmd)
+python -m venv .venv
+.venv\Scripts\activate.bat
+pip install -r requirements-dev.txt
+```
 
 ```powershell
 # Windows (PowerShell)
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 ```
 
+> Если PowerShell блокирует запуск скриптов (`PSSecurityException`), выполните один раз `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` или используйте `cmd`.
+
 ```bash
 # Linux / macOS
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
 ```
@@ -105,6 +113,7 @@ pip install -r requirements-dev.txt
 ```bash
 cd frontend
 npm install
+cd ..
 ```
 
 ## Конфигурация
@@ -123,7 +132,7 @@ npm install
 
 ## Запуск пайплайна
 
-Полный расчёт выполняется через `backend.pipeline` и состоит из 8 последовательных этапов:
+Полный расчёт выполняется из корня репозитория (с активированным `.venv`) через `backend.pipeline` и состоит из 8 последовательных этапов:
 1. Загрузка исходных OSM-объектов и границ районов.
 2. Классификация объектов по правилам `rules.yaml`.
 3. Запись объектов, классификаций и районов в DuckDB.
@@ -135,11 +144,11 @@ npm install
 
 ### Вариант 1: из локального PBF-файла (по умолчанию)
 
-Более быстрый способ загрузки данных. Необходимо самостоятельно скачать выгрузки данных по требуемой области, можно брать отсюда: 
-- https://download.openstreetmap.fr/extracts/russia/central_federal_district/ 
+Более быстрый способ загрузки данных. Необходимо самостоятельно скачать выгрузки данных по требуемой области, можно брать отсюда:
+- https://download.openstreetmap.fr/extracts/russia/central_federal_district/
 - https://www.osmlab.ru/
 
-Поместите `.pbf`-файл региона в `data/pbf/` и запустите:
+Создайте папку `data/pbf/` (если её нет), поместите туда `.pbf`-файл региона и запустите:
 
 ```bash
 python -m backend.pipeline
@@ -159,9 +168,8 @@ python -m backend.pipeline --source overpass
 
 ## Запуск фронтенда
 
-Из директории `frontend/`:
-
 ```bash
+cd frontend
 npm run dev      # запуск dev-сервера
 ```
 ## Тестирование
