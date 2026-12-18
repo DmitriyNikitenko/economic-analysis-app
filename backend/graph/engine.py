@@ -5,7 +5,7 @@ from backend.economy.models import Subject, Edge
 from backend.config import Config
 from backend.graph.distances import road_pairs
 
-MIN_VISIBLE_DISTANCE = 0.05
+MIN_VISIBLE_DISTANCE = 0.05  # 50 метров
 
 
 def build_gravity_edges(subjects: Sequence[Subject], config: Config) -> list[Edge]:

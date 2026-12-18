@@ -20,6 +20,7 @@ paths:
 
 low_data_threshold: 5  # если меньше 5 узлов в районе, метрика помечается ненадёжной
 top_places_limit: 15   # максимум точек в рейтинге top_places для региона и каждого района
+show_all_domains_option: true  # показывать ли опцию «Все домены» в переключателе на фронтенде
 
 graph:
   model: equilibrium   # модель расчёта весов связей: huff | equilibrium
@@ -56,5 +57,3 @@ layers:
 - {id: roles, label: "Спрос и предложение", enabled: true}
 - {id: edges, label: "Связи", enabled: false}
 - {id: heatmap, label: "Тепловая карта", enabled: false}
-
-show_all_domains_option: true  # показывать ли опцию «Все домены» в переключателе на фронтенде
