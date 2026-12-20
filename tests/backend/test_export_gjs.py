@@ -280,11 +280,16 @@ def test_export_main_success(tmp_path):
         patch.object(export_main, "connect") as mock_connect,
         patch.object(export_main, "Repository") as mock_repo_cls,
         patch.object(export_main, "run_export") as mock_run,
+        patch.object(export_main, "export_tabular") as mock_tabular,
     ):
         export_main.main()
         mock_connect.assert_called_once_with(read_only=True)
         mock_repo_cls.assert_called_once()
         mock_run.assert_called_once()
+        mock_tabular.assert_called_once_with(
+            data_dir=tmp_path / "out",
+            output_dir=tmp_path / "exports",
+        )
 
 
 def test_export_main_error_exits(tmp_path):
